@@ -12,15 +12,16 @@ const session: AuthenticatedSession = {
   generation: 7, expiresAt: now, absoluteExpiresAt: new Date("2099-01-01T00:00:00Z"),
 };
 
-describe("authentication-age session bounds", () => {
-  it("grants exactly 30 elapsed days from fresh authentication, independent of travel dates/DST", () => {
+describe("rolling session bounds", () => {
+  it("grants exactly 14 elapsed days from fresh authentication, independent of travel dates/DST", () => {
     const ceiling = freshAuthenticationCeiling(now);
-    expect(ceiling.toISOString()).toBe("2030-03-31T12:34:56.789Z");
-    expect(ceiling.getTime() - now.getTime()).toBe(30 * 86_400_000);
+    expect(ceiling.toISOString()).toBe("2030-03-15T12:34:56.789Z");
+    expect(ceiling.getTime() - now.getTime()).toBe(14 * 86_400_000);
     expect(now.toISOString()).toBe("2030-03-01T12:34:56.789Z");
   });
-  it("rolls for 24 hours without extending a nearly exhausted authentication ceiling", () => {
-    expect(rollingSessionExpiry(freshAuthenticationCeiling(now), now).toISOString()).toBe("2030-03-02T12:34:56.789Z");
+  it("limits an issued cookie to 14 days and the trusted deadline it inherits", () => {
+    expect(rollingSessionExpiry(freshAuthenticationCeiling(now), now).toISOString()).toBe("2030-03-15T12:34:56.789Z");
+    expect(rollingSessionExpiry(new Date("2099-01-01"), now).toISOString()).toBe("2030-03-15T12:34:56.789Z");
     const ceiling = new Date(now.getTime() + 5 * 60_000);
     expect(rollingSessionExpiry(ceiling, now)).toEqual(ceiling);
   });

@@ -3,12 +3,12 @@ import type { PoolClient } from "pg";
 import { SessionUnavailableError } from "@/lib/auth/errors";
 import type { AuthenticatedSession } from "@/lib/auth/repository";
 
-const AUTHENTICATION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1_000;
-const SESSION_ROLLING_MS = 24 * 60 * 60 * 1_000;
+export const SESSION_ROLLING_HOURS = 14 * 24;
+const SESSION_ROLLING_MS = SESSION_ROLLING_HOURS * 60 * 60 * 1_000;
 
-/** Only a freshly verified Google authentication may establish a new ceiling. */
+/** Initial deadline; valid foreground rotation may renew it, never ordinary reads. */
 export function freshAuthenticationCeiling(authenticatedAt = new Date()): Date {
-  const ceiling = new Date(authenticatedAt.getTime() + AUTHENTICATION_LIFETIME_MS);
+  const ceiling = new Date(authenticatedAt.getTime() + SESSION_ROLLING_MS);
   if (!Number.isFinite(ceiling.getTime())) throw new SessionUnavailableError();
   return ceiling;
 }

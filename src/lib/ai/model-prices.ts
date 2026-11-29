@@ -3,10 +3,10 @@ import { estimateLlmCostUsd } from "@/lib/domain/costs";
 
 /**
  * Published standard prices in USD per million tokens (JOB-093, D-105). The date below is the last table
- * update (OpenAI 6.2); other provider rates retain their dated source checks in docs/SOURCES.md. The AI tab shows estimates;
+ * update (Gemini 4); other provider rates retain their dated source checks in docs/SOURCES.md. The AI tab shows estimates;
  * the provider's bill is final. A later window applies from its UTC date onward.
  */
-export const MODEL_PRICES_CHECKED_ON = "2026-11-18";
+export const MODEL_PRICES_CHECKED_ON = "2026-11-29";
 
 type PriceWindow = Readonly<{ from?: string; input: number; cachedInput: number; output: number }>;
 type ModelPrice = Readonly<{ provider: KeyedModelProvider; windows: readonly PriceWindow[] }>;
@@ -20,14 +20,12 @@ export const modelPrices: Readonly<Record<SelectableOwnerModel, ModelPrice>> = {
   "claude-sonnet-5-5": { provider: "anthropic", windows: [{ input: 2, cachedInput: 0.1, output: 10 }] },
   "claude-opus-5-5": { provider: "anthropic", windows: [{ input: 4, cachedInput: 0.2, output: 20 }] },
   "claude-fable-5-1": { provider: "anthropic", windows: [{ input: 10, cachedInput: 0.25, output: 50 }] },
-  "gemini-4-argon": { provider: "google", windows: [
+  "gemini-4-carbon": { provider: "google", windows: [
     { input: 2, cachedInput: 0.1, output: 10 },
     { from: "2026-12-01", input: 4, cachedInput: 0.2, output: 20 },
   ] },
-  "gemini-3.8-flash": { provider: "google", windows: [
-    { input: 0.75, cachedInput: 0.075, output: 3.75 },
-    { from: "2027-01-01", input: 1.5, cachedInput: 0.15, output: 7.5 },
-  ] },
+  "gemini-4-neon": { provider: "google", windows: [{ input: 3, cachedInput: 0.15, output: 15 }] },
+  "gemini-4-hydrogen": { provider: "google", windows: [{ input: 1.5, cachedInput: 0.075, output: 7.5 }] },
   "gemini-3.5-flash-lite": { provider: "google", windows: [{ input: 0.3, cachedInput: 0.03, output: 2.5 }] },
 };
 
@@ -37,6 +35,14 @@ export const retiredModelPrices = {
   "gpt-6-astra": { provider: "openai", windows: [{ input: 10, cachedInput: 1, output: 50 }] },
   "gpt-6.1-terra": { provider: "openai", windows: [{ input: 1, cachedInput: 0.05, output: 5 }] },
   "gpt-6-luna": { provider: "openai", windows: [{ input: 0.1, cachedInput: 0.01, output: 0.5 }] },
+  "gemini-4-argon": { provider: "google", windows: [
+    { input: 2, cachedInput: 0.1, output: 10 },
+    { from: "2026-12-01", input: 4, cachedInput: 0.2, output: 20 },
+  ] },
+  "gemini-3.8-flash": { provider: "google", windows: [
+    { input: 0.75, cachedInput: 0.075, output: 3.75 },
+    { from: "2027-01-01", input: 1.5, cachedInput: 0.15, output: 7.5 },
+  ] },
 } as const satisfies Record<string, ModelPrice>;
 
 export type PricedModel = SelectableOwnerModel | keyof typeof retiredModelPrices;

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { apiError } from "@/lib/app/http";
 import { getAuthConfig, isAuthConfigured } from "@/lib/auth/config";
+import { SessionUnavailableError } from "@/lib/auth/errors";
 import { rotateSession } from "@/lib/auth/repository";
 import {
   authCookieNames,
@@ -30,7 +31,10 @@ export async function POST(request: NextRequest) {
     const response = NextResponse.json({ authenticated: true, expiresAt: grant.expiresAt });
     setSessionCookie(response, config, grant);
     return response;
-  } catch {
+  } catch (error) {
+    // A temporary database/server failure is not proof the user's credential
+    // expired. Keep its cookie so a later foreground refresh can retry.
+    if (!(error instanceof SessionUnavailableError)) return apiError(error);
     const response = NextResponse.json({ authenticated: false }, { status: 401 });
     clearSessionCookie(response, config);
     return response;

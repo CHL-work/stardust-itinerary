@@ -12,7 +12,7 @@ describe("effort and default models (JOB-094)", () => {
   });
 
   it("turns routine checks on with each provider's most capable searching model (JOB-096, D-108)", () => {
-    expect(routineDefaultModels).toEqual({ openai: "gpt-6.2-astra", anthropic: "claude-opus-5-5", google: "gemini-4-argon" });
+    expect(routineDefaultModels).toEqual({ openai: "gpt-6.2-astra", anthropic: "claude-opus-5-5", google: "gemini-4-carbon" });
     for (const [provider, model] of Object.entries(routineDefaultModels)) expect(modelProvider(model)).toBe(provider);
   });
 
@@ -30,6 +30,9 @@ describe("effort and default models (JOB-094)", () => {
     expect(registryEffort("gpt-6.2-sol")).toBe("low");
     expect(registryEffort("gpt-6.2-astra")).toBe("medium");
     expect(registryEffort("claude-sonnet-5-5")).toBe("low");
-    expect(registryEffort("gemini-3.8-flash")).toBeNull();
+    expect(registryEffort("gemini-4-hydrogen")).toBe("medium");
+    expect(registryEffort("gemini-4-neon")).toBe("medium");
+    expect(registryEffort("gemini-4-carbon")).toBe("medium");
+    expect(registryEffort("gemini-3.5-flash-lite")).toBeNull();
   });
 });

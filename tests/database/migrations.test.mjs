@@ -27,6 +27,8 @@ import { testEventTimeZones } from "./event-time-zones.mjs";
 import { testAiPreferencesAndRoutine } from "./ai-preferences-routine.mjs";
 import { testTripDestinations } from "./trip-destinations.mjs";
 import { testGpt62Migration } from "./gpt-6-2.mjs";
+import { testAiModelPreferences } from "./ai-model-preferences.mjs";
+import { testCurrentGeminiModels } from "./current-gemini-models.mjs";
 import { testTripEdgeClocks } from "./trip-edge-clocks.mjs";
 import { testAiPendingItinerary } from "./ai-pending-itinerary.mjs";
 import { testLinkedEventExpense } from "./linked-event-expense.mjs";
@@ -7327,6 +7329,8 @@ test(
       await testAiKeySharing(appPool,connectionString);
       await testGuestAccounts(appPool,connectionString);
       await testGpt62Migration(appPool,connectionString);
+      await testAiModelPreferences(appPool,connectionString);
+      await testCurrentGeminiModels(appPool,connectionString);
       await testPrivateFeedbackRepository(appPool,connectionString);
       await testPlatformAdmin(appPool,connectionString);
       await testOwnKeyAi(appPool,connectionString);

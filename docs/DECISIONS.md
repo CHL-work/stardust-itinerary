@@ -2,6 +2,17 @@
 
 Current decisions are summarized here; accepted direction does not imply implementation or current permission to act. [IMPLEMENTATION](IMPLEMENTATION.md) describes shipped scope; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Superseded detail remains in Git history; do not follow historical rollout commands.
 
+## D-114: Two-week sessions and account-level AI choices (accepted November 29, 2026)
+
+The owner requested renewable two-week sign-in, hidden free choices after a usable key is saved with a Settings override, remembered last chat model, and current Google/OpenAI models (JOB-103).
+
+- **Sessions:** a Google session lasts 14 days from fresh authentication or valid foreground renewal, with no fixed 30-day logout. Expiry is checked under lock before renewal; revocation, replay and identity checks remain. Hidden-tab timers are not activity. Trip switches inherit the current deadline; guest expiry stays fixed at 24 hours. This replaces D-006's old lifetime. Longer-lived stolen cookies are a tradeoff: device revocation and sign-out remain important.
+- **Picker:** account-owned, provider-validated and decryptable keys hide free models unless the user enables **Show free models** in Settings. Without a usable own key, eligible free choices remain available. Persist the last admissible choice per immutable account, including a named free model; restore only when still eligible. These are presentation preferences, not funding grants. No silent provider/billing fallback. Picker changes have their own revision, independent of routine checks.
+- **Models:** OpenAI's current family remains GPT-6.2 Sol/Astra. Google Argon maps to Carbon and 3.8 Flash to Hydrogen, with Neon added; 3.5 Flash-Lite remains the documented inexpensive tier. Google 4 uses medium effort by default; explicit overrides remain. Saved settings and stale input aliases migrate, historical usage does not. Routine model changes pause checks until the replacement passes a fresh same-provider search check, without overriding an opt-out.
+- **Transport:** Codex SDK 0.172.0 satisfies the one-day release-age gate and includes the 6.2 catalog. Real CLI lockdown and loopback structured-output checks replace JOB-101's fallback limitation; they do not prove live model availability or account quota. This also implements JOB-102's SDK scope.
+
+[Identity](IDENTITY_AND_SECURITY.md), [AI tab](AI_TAB.md), [migration compatibility](DATABASE.md#compatibility-checkpoints), [provider evidence](SOURCES.md#november-29-2026-model-refresh-and-codex-transport).
+
 ## D-113: GPT 6.2 only, with compatible saved choices (accepted November 18, 2026)
 
 The owner requested GPT 6.2 support and removal of older GPT models (JOB-101), and authorized the release.
@@ -476,12 +487,12 @@ IDs are retained for older references. **Superseded** means do not use the old i
 | D-003 | Telegram optional/future; WhatsApp excluded; Signal experimental, not an installed integration. |
 | D-004 | Editors default, owner-reviewed itinerary changes by default, item locks and revision/audit protection. |
 | D-005 | High-entropy claim URLs bind after Google sign-in/explicit claim, never a preview GET. |
-| D-006 | Revocable rotating sessions: 24-hour rolling activity inside fixed 30-day fresh-authentication age; independent of trip dates. |
+| D-006 | Revocable rotating sessions independent of trip dates. D-114 replaces the old 24-hour/30-day limits with 14-day activity renewal; guests keep fixed expiry. |
 | D-007 | Google OIDC identity is the explicit vendor dependency; retain standard issuer/subject binding. |
 | D-008 | Portable standard PostgreSQL, not Firestore. |
 | D-009 | **Superseded:** earlier hosting plans (Cloud Run/Neon, then a single VM); see [deployment](DEPLOYMENT.md). |
 | D-010 | Modular monolith; no unnecessary microservices. |
-| D-011 | Provider-neutral planning port. Current adapters are the official Codex SDK and Claude Agent SDK; Google/manual import adapters remain unimplemented. |
+| D-011 | Provider-neutral planning port. Current adapters are the official Codex SDK, Claude Agent SDK and Gemini REST API; model proposals never write canonical data directly. |
 | D-012 | Record billing basis per transport, not vendor name. Vendor-policy statements require fresh review when changing access. |
 | D-013 | Manual core planning stays usable without AI; no silent paid fallback. |
 | D-014 | Zero–20 typed proposals; multi-proposal batches create-only. Preflight every item, atomically persist success/proposals/audit, and require owner review for every AI create. Existing-expense AI update/void unsupported. |
@@ -499,11 +510,11 @@ IDs are retained for older references. **Superseded** means do not use the old i
 | D-026 | Git stores schema/rebuild materials, never real dumps/secrets. Backups are encrypted; their storage target is a deployment choice ([database](DATABASE.md#4-dump-and-restore-contract)). |
 | D-027 | **Hosting mechanics superseded:** preserve recoverability/retention; old paid-database/dormancy plans are not active. |
 | D-028 | Future reminders use due-time work/coarse reconciliation; no claim of a delivered serverless reminder queue. |
-| D-029 | Google Authorization Code + PKCE/state/nonce; opaque purpose-hashed claim/session tokens, replay/revocation and independent authentication-age expiry. |
+| D-029 | Google Authorization Code + PKCE/state/nonce; opaque purpose-hashed claim/session tokens, replay/revocation and activity-renewed expiry independent of trip dates (D-114). |
 | D-030 | Current general funding: verified platform operator **and active owner** may select registered premium models and avoid app prompt caps. Other entitled members/co-owners are Sol-only and quota-bound; provider limits still apply. Astra is opt-in, not fallback. This governs the operator's keys in sponsored trips; users' own keys follow D-075. |
 | D-031 | Editors may edit visible approved/pending events; review by default. All AI creates pending, text-only validated operator-owner canonical itinerary update/cancel/restore fast path retained; expense AI create-only. |
 | D-032 | Calendar is personal projection, not canonical trip data; explicit idempotent actions and optional consent. |
-| D-033 | Switching replaces trip-scoped session and records last selection without extending absolute auth age; fresh login revalidates active membership, including completed trips. |
+| D-033 | Switching replaces trip-scoped session and records last selection without extending its current persisted deadline; fresh login revalidates active membership, including completed trips. Foreground renewal follows D-114. |
 | D-034 | Original optimistic Part 3 desert-journey homage: five back-facing travelers/luggage, not official series artwork/typography. |
 | D-035 | Overview selected-day-only, next planned time/countdown, no guessed departure. Prior previous/next text controls are replaced by existing day selectors/swipe (D-071). |
 | D-036 | Exact Google Maps links prefer venue/branch plus full address; vague neighborhood search is fallback, not an exact match claim. |
@@ -548,7 +559,7 @@ IDs are retained for older references. **Superseded** means do not use the old i
 These accepted changes refine the register without introducing duplicate decision IDs:
 
 - **Trip dates:** owner may change both boundaries, maximum 366 inclusive days; retain IDs and reject newly excluded canonical/actionable proposals with privacy-safe conflicts. Exact timestamp/date checks repeat during apply; finances/session age are independent. [Design](DESIGN.md#51-create-and-prepare-a-trip).
-- **Sessions:** completed trips remain accessible with active binding; fresh auth alone starts the 30-day ceiling. Switching/creating/date edits never renew it. [Identity](IDENTITY_AND_SECURITY.md).
+- **Sessions:** completed trips remain accessible with active binding; foreground use renews 14 days under D-114. Switching/creating inherits the current deadline; date edits never renew it. [Identity](IDENTITY_AND_SECURITY.md).
 - **Calendar import:** immutable account/member/source receipts, date-only/exclusive-end fidelity, creator-only default and isolated explicit public-place lookup; signed AI suggestions remain reviewed. [Import](CALENDAR_IMPORT.md).
 - **Expenses:** personal allocated costs lead, full bills-paid/net separate; exact custom shares preserve sparse edits, no automatic FX. Repayments join date groups without inflating spending; accessible hints explain private/shared/pending exclusions and non-bank verification. [Expenses](TRIP_EXPENSES.md).
 - **Repayments:** real-money movement is external; immutable actual parties/amount/currency/time, revisioned status and explicit void/reassignment preserve history. No AI payment mutation. [Payments](MEMBER_PAYMENTS.md).

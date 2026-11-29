@@ -41,17 +41,17 @@ describe("routine checks on a member's key (JOB-094)", () => {
   it("runs Gemini with Google Search, the structured answer and the chosen thinking level", async () => {
     mocks.gemini.mockResolvedValue({ text: "{\"alerts\":[]}", modelVersion: null, inputTokens: 900, outputTokens: 30, cachedInputTokens: 0,
       webSearchQueries: ["Tokyo Narita delays today"], groundingDomains: [] });
-    const gemini = createRoutineCheckProvider({ model: "gemini-3.8-flash", effort: "high" });
+    const gemini = createRoutineCheckProvider({ model: "gemini-4-hydrogen", effort: "high" });
     const answer = await gemini.check({ prompt: "check", outputSchema: { type: "object" }, signal: AbortSignal.timeout(1000) });
-    expect(mocks.gemini).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-3.8-flash", googleSearch: true, thinkingLevel: "high",
+    expect(mocks.gemini).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-4-hydrogen", googleSearch: true, thinkingLevel: "high",
       responseJsonSchema: { type: "object" } }));
-    expect(answer).toMatchObject({ effectiveModel: "gemini-3.8-flash", webSearchCount: 1, inputTokens: 900 });
+    expect(answer).toMatchObject({ effectiveModel: "gemini-4-hydrogen", webSearchCount: 1, inputTokens: 900 });
   });
 
   it("fails closed when a grounding query names a private identifier", async () => {
     mocks.gemini.mockResolvedValue({ text: "{}", modelVersion: null, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0,
       webSearchQueries: ["booking 123456789 status"], groundingDomains: [] });
-    const gemini = createRoutineCheckProvider({ model: "gemini-3.8-flash", effort: "low" });
+    const gemini = createRoutineCheckProvider({ model: "gemini-4-hydrogen", effort: "low" });
     await expect(gemini.check({ prompt: "check", outputSchema: {}, signal: AbortSignal.timeout(1000) })).rejects.toBeInstanceOf(DisruptionProviderToolError);
   });
 

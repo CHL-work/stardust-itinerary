@@ -23,7 +23,7 @@ export function isSelectableModel(value: unknown): value is SelectableOwnerModel
 export const routineDefaultModels: Readonly<Record<KeyedModelProvider, SelectableOwnerModel>> = {
   openai: "gpt-6.2-astra",
   anthropic: "claude-opus-5-5",
-  google: "gemini-4-argon",
+  google: "gemini-4-carbon",
 };
 export const ROUTINE_DEFAULT_EFFORT: AiEffort = "medium";
 
@@ -40,11 +40,12 @@ export function modelProvider(model: SelectableOwnerModel): KeyedModelProvider {
 
 /**
  * The effort a chat request uses when the user has not chosen one: each model's tuned registry value.
- * Gemini has none, so the model's own default applies (null).
+ * Gemini 4 uses medium so its default fits bounded app requests; older Lite keeps its own default.
  */
 export function registryEffort(model: SelectableOwnerModel): AiEffort | null {
   const profile = ownerModelRegistry[model];
   if (profile.provider === "openai") return isAiEffort(profile.reasoningEffort) ? profile.reasoningEffort : null;
   if (profile.provider === "anthropic") return profile.effort;
+  if (profile.provider === "google" && "thinkingLevel" in profile) return profile.thinkingLevel;
   return null;
 }

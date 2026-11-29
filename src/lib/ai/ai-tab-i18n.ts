@@ -57,6 +57,9 @@ const english = {
   effortMedium: "Medium",
   effortHigh: "High",
   chatEffort: "Effort",
+  modelPreferences: "AI model choices",
+  showFreeModels: "Show free models",
+  showFreeModelsHelp: "Free models stay visible without a usable API key.",
 };
 
 export type AiTabCopy = { [K in keyof typeof english]: string };
@@ -113,6 +116,9 @@ const cantonese: AiTabCopy = {
   effortMedium: "中",
   effortHigh: "高",
   chatEffort: "思考程度",
+  modelPreferences: "AI 模型選擇",
+  showFreeModels: "顯示免費模型",
+  showFreeModelsHelp: "未有可用的 API 金鑰時，仍會顯示免費模型。",
 };
 
 const japanese: AiTabCopy = {
@@ -167,6 +173,9 @@ const japanese: AiTabCopy = {
   effortMedium: "中",
   effortHigh: "高",
   chatEffort: "推論の深さ",
+  modelPreferences: "AIモデルの選択",
+  showFreeModels: "無料モデルを表示",
+  showFreeModelsHelp: "利用できるAPIキーがない場合、無料モデルは常に表示されます。",
 };
 
 export function aiTabMessages(locale: Locale): AiTabCopy {

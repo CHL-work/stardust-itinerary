@@ -1,11 +1,11 @@
 ---
 id: JOB-102
 title: Codex SDK with a bundled GPT 6.2 catalog
-status: proposed
+status: review
 priority: P1
 depends_on: [JOB-101]
-claimant: none
-branch: none
+claimant: Codex
+branch: agent/JOB-103-session-ai-preferences
 ---
 
 ## Outcome
@@ -28,4 +28,6 @@ Funding, model selection, database schema and other providers are out of scope. 
 
 ## Verification and documentation impact
 
-Not implemented. Update the changelog and affected current contracts with the verified SDK/version and any observed limitations.
+Implemented under the owner's current-model update request in [JOB-103](JOB-103-session-ai-preferences.md): exact SDK 0.172.0, published November 24, satisfies the one-day gate. Actual CLI lockdown tests and Sol/Astra loopback structured-output tests passed; the request schema is present on generation calls, not non-generating connection warm-up. Web-search item shapes remain compatible. No live inference claim. The combined full verification and release status live in JOB-103.
+
+Updated package/lockfile/native binary pin, shared lockdown and tests, current implementation/destination/source docs and changelog. Funding, provider keys and canonical trip records are unchanged.

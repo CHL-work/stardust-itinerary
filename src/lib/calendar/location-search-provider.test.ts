@@ -41,13 +41,13 @@ describe("isolated Calendar public venue lookup", () => {
     expect((await runCalendarLocationProvider(input(model))).evidence).toEqual(evidence);
   });
   it("grounds Gemini in search only and refuses unrelated or excessive reported queries", async () => {
-    await expect(runCalendarLocationProvider(input("gemini-3.8-flash"))).resolves.toMatchObject({ evidence, queries: [search] });
-    expect(mocks.gemini).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-3.8-flash", googleSearch: true }));
+    await expect(runCalendarLocationProvider(input("gemini-4-hydrogen"))).resolves.toMatchObject({ evidence, queries: [search] });
+    expect(mocks.gemini).toHaveBeenCalledWith(expect.objectContaining({ model: "gemini-4-hydrogen", googleSearch: true }));
     expect(mocks.run).not.toHaveBeenCalled(); expect(mocks.claude).not.toHaveBeenCalled();
     for (const queries of [["Other venue address"], [search, search, search, search, search]]) {
       mocks.gemini.mockResolvedValue({ text: JSON.stringify(evidence), modelVersion: null, inputTokens: 1, outputTokens: 1,
         cachedInputTokens: 0, webSearchQueries: queries, groundingDomains: [] });
-      await expect(runCalendarLocationProvider(input("gemini-3.8-flash"))).rejects.toThrow("TOOL_BLOCKED");
+      await expect(runCalendarLocationProvider(input("gemini-4-hydrogen"))).rejects.toThrow("TOOL_BLOCKED");
     }
   });
   it("keeps the prompt narrow and never grants scheduling authority", () => {

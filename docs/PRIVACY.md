@@ -70,7 +70,7 @@ The optional account-key storage backend keeps encrypted key material in Google 
 ## How long it is kept
 
 - **Guest accounts and their trips:** permanently deleted 24 hours after they start.
-- **Sessions:** expire after 24 hours without use, and after 30 days at most.
+- **Sessions:** signed-in sessions expire after 14 days without activity; active use renews another 14 days. Sign-out or revocation ends access sooner. Guest sessions never outlive the guest's fixed 24-hour expiry.
 - **Backups:** encrypted, and kept for 30 days.
 - **Daily copies at Neon:** the three newest are kept, so data deleted here is gone from them within four days.
 - **Daily activity counts:** kept for 90 days.

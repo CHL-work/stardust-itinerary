@@ -16,10 +16,10 @@ describe("Gemini endpoint configuration", () => {
     expect(geminiEndpoint({})).toBeNull();
     const developer = geminiEndpoint({ STARDUST_GEMINI_API_KEY: "synthetic-key" })!;
     expect(developer.backend).toBe("gemini_api");
-    expect(developer.url("gemini-3.8-flash")).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent");
+    expect(developer.url("gemini-4-hydrogen")).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent");
     const vertex = geminiEndpoint({ STARDUST_GEMINI_API_KEY: "synthetic-key", STARDUST_GEMINI_VERTEX_PROJECT: "synthetic-project" })!;
-    expect(vertex.url("gemini-4-argon")).toBe(
-      "https://aiplatform.googleapis.com/v1/projects/synthetic-project/locations/global/publishers/google/models/gemini-4-argon:generateContent");
+    expect(vertex.url("gemini-4-carbon")).toBe(
+      "https://aiplatform.googleapis.com/v1/projects/synthetic-project/locations/global/publishers/google/models/gemini-4-carbon:generateContent");
     const regional = geminiEndpoint({ STARDUST_GEMINI_API_KEY: "k", STARDUST_GEMINI_VERTEX_PROJECT: "synthetic-project", STARDUST_GEMINI_VERTEX_LOCATION: "asia-northeast1" })!;
     expect(regional.url("m")).toMatch(/^https:\/\/asia-northeast1-aiplatform\.googleapis\.com\//u);
   });
@@ -34,9 +34,27 @@ describe("Gemini endpoint configuration", () => {
 describe("Gemini requests", () => {
   const endpoint = geminiEndpoint({ STARDUST_GEMINI_API_KEY: "synthetic-key", STARDUST_GEMINI_VERTEX_PROJECT: "synthetic-project" });
 
+  it.each(["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"])("keeps %s schema/search and reviewed effort on all supported key modes", async (model) => {
+    for (const target of [geminiEndpointFor("synthetic-key"), endpoint, geminiEndpointFor("synthetic-key", null, null, true)]) {
+      for (const effort of [undefined, "low", "high"] as const) {
+        const fetchImpl = vi.fn(async () => ok({ candidates: [{ content: { parts: [{ text: "{}" }] }, finishReason: "STOP" }] }));
+        await generateWithGemini({ model, parts: [{ text: "Synthetic planning request" }], systemInstruction: "Return a plan.",
+          responseJsonSchema: { type: "object" }, googleSearch: true, thinkingLevel: effort, endpoint: target, fetchImpl });
+        const [url, init] = fetchImpl.mock.calls[0]! as unknown as [string, RequestInit];
+        expect(url).toContain(`${model}:generateContent`);
+        expect(init.redirect).toBe("error");
+        const body = JSON.parse(String(init.body));
+        expect(body.tools).toEqual([{ googleSearch: {} }]);
+        expect(body.systemInstruction).toEqual({ parts: [{ text: "Return a plan." }] });
+        expect(body.generationConfig).toEqual({ responseMimeType: "application/json", responseJsonSchema: { type: "object" },
+          thinkingConfig: { thinkingLevel: effort ?? "medium" }, maxOutputTokens: 16_384 });
+      }
+    }
+  });
+
   it("sends the key in a header, never the URL, with the schema and search grounding only when asked", async () => {
     const fetchImpl = vi.fn(async () => ok({ candidates: [{ content: { parts: [{ text: "{\"a\":1}" }] }, finishReason: "STOP" }] }));
-    await generateWithGemini({ model: "gemini-3.8-flash", parts: [{ text: "hi" }], responseJsonSchema: { type: "object" },
+    await generateWithGemini({ model: "gemini-4-hydrogen", parts: [{ text: "hi" }], responseJsonSchema: { type: "object" },
       googleSearch: true, endpoint, fetchImpl });
     const [url, init] = fetchImpl.mock.calls[0]! as unknown as [string, RequestInit];
     expect(url).not.toContain("synthetic-key");
@@ -46,7 +64,7 @@ describe("Gemini requests", () => {
     expect(body.generationConfig).toMatchObject({ responseMimeType: "application/json", responseJsonSchema: { type: "object" } });
 
     fetchImpl.mockClear();
-    await generateWithGemini({ model: "gemini-3.8-flash", parts: [{ text: "hi" }], endpoint, fetchImpl });
+    await generateWithGemini({ model: "gemini-4-hydrogen", parts: [{ text: "hi" }], endpoint, fetchImpl });
     expect(JSON.parse(String((fetchImpl.mock.calls[0]! as unknown as [string, RequestInit])[1].body)).tools).toBeUndefined();
   });
 
@@ -81,9 +99,9 @@ describe("Gemini responses", () => {
         groundingMetadata: { webSearchQueries: ["museum hours", "museum hours", ""], groundingChunks: [{ web: { domain: "Example.test" } }, { web: { title: "not a domain!" } }] },
       }],
       usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, thoughtsTokenCount: 7, cachedContentTokenCount: 2 },
-      modelVersion: "gemini-3.8-flash",
+      modelVersion: "gemini-4-hydrogen",
     });
-    expect(result).toEqual({ text: "{\"message\":\"ok\"}", modelVersion: "gemini-3.8-flash", inputTokens: 10, outputTokens: 12,
+    expect(result).toEqual({ text: "{\"message\":\"ok\"}", modelVersion: "gemini-4-hydrogen", inputTokens: 10, outputTokens: 12,
       cachedInputTokens: 2, webSearchQueries: ["museum hours"], groundingDomains: ["example.test"] });
   });
   it("rejects blocked, truncated or empty answers", () => {

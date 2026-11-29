@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AiCard, aiRequestModelChoice, parseFreeModelCatalog, scopedAiModelChoice, type FreeModelCatalog } from "@/components/app-shell";
 import { aiKeysMessages } from "@/lib/ai/keys-i18n";
 import { aiImageMessages } from "@/lib/ai/image-i18n";
+import { eligibleRememberedChoice } from "@/lib/ai/model-preferences-types";
 import { GUEST_FREE_MODEL } from "@/lib/app/types";
 import { locales, messages, type Locale } from "@/lib/i18n";
 
@@ -84,6 +85,21 @@ describe("free model choice for every member (JOB-086)", () => {
     const html = render({ freeAi: { ...freeAi, remainingToday: 0 } }, { ownKeyChoice: GUEST_FREE_MODEL });
     expect(html).toContain(`<option value="free:${dots}" selected="">`);
     expect(html).toContain(`<button disabled="" aria-label="${messages.en.sendAiPrompt}"`);
+  });
+
+  it.each(["ready", "loading", "error"] as const)("keeps a remembered free choice unfunded when the %s catalog omits it, even with a paid key", (status) => {
+    const settings = { ...ai, ownKeyProviders: ["openai"] };
+    const changed = { ...catalog, status, models: [catalog.models[0]] };
+    const ownKeyChoice = eligibleRememberedChoice(`free:${liquid}`, ["gpt-6.2-sol"], true);
+    expect(aiRequestModelChoice(settings, "gpt-6.2-sol", ownKeyChoice, changed))
+      .toEqual({ model: GUEST_FREE_MODEL, freeModel: liquid, free: true, unavailable: true });
+    const html = render(settings, { ownKeyChoice, freeCatalog: changed });
+    expect(html).toContain(`<option value="free:${liquid}" disabled="" selected="">`);
+    expect(html).not.toContain('<option value="gpt-6.2-sol" selected="">');
+    expect(html).toContain(`<button disabled="" aria-label="${messages.en.sendAiPrompt}"`);
+    // A deliberate replacement is still available and uses exactly the selected model.
+    expect(aiRequestModelChoice(settings, "gpt-6.2-sol", "gpt-6.2-sol", changed))
+      .toEqual({ model: "gpt-6.2-sol", freeModel: undefined, free: false, unavailable: false });
   });
 
   it("disables picture additions but lets a person remove retained pictures before sending", () => {

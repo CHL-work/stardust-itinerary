@@ -37,9 +37,9 @@ export async function testAccountOnboarding(pool,connectionString,baseSession) {
     await assert.rejects(createTrip(pool,principal,{...input,timeZone:"Dallas",defaultCurrency:"USA"},{config,userAgent:"Synthetic browser"}));
     assert.ok(await verifyAccountOnboarding(pool,config,grant.rawToken),"invalid input must not consume the grant");
     const authenticatedCeiling = (await pool.query(
-      "SELECT created_at+interval '720 hours' AS ceiling FROM auth_account_sessions WHERE id=$1", [principal.accountSessionId],
+      "SELECT created_at+interval '336 hours' AS ceiling FROM auth_account_sessions WHERE id=$1", [principal.accountSessionId],
     )).rows[0].ceiling;
-    // A database session's DST-aware zone cannot turn 30 elapsed days into a
+    // A database session's DST-aware zone cannot turn 14 elapsed days into a
     // calendar interval with a different number of hours. SET LOCAL auto-resets.
     const zonedPool={connect:async()=>{
       const client=await pool.connect();

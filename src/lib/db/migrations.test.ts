@@ -76,6 +76,8 @@ describe("database migration contracts", () => {
       "0069_routine_auto_start.sql",
       "0070_trip_destinations.sql",
       "0071_gpt_6_2.sql",
+      "0072_ai_model_preferences.sql",
+      "0073_current_gemini_models.sql",
     ]);
 
     const sql = await Promise.all(

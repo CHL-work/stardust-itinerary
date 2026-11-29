@@ -55,14 +55,14 @@ First-owner bootstrap/lost-owner recovery is a separately authorized operator ac
 
 ## 4. Bounded sessions independent of travel dates
 
-- Fresh successful Google authentication establishes a fixed 30-day absolute ceiling.
-- Authenticated activity/rotation refreshes a 24-hour rolling window, capped by that stored ceiling. Rotation never moves the absolute deadline; previous-token replay revokes access.
-- Switching/creating trips rechecks the valid source row under lock and inherits its remaining ceiling. First creation via onboarding uses that grant's original authentication time. Browser-supplied deadlines are never authority.
-- Trip date/time-zone changes cannot shorten, extend or revive sessions. Legacy valid sessions keep their stored ceiling; idle/absolute-expired, revoked or replayed credentials require fresh sign-in.
+- Fresh successful Google authentication starts a 14-day session. Valid foreground activity rotates the token and renews both persisted deadlines to another 14 elapsed days; there is no fixed 30-day fresh-authentication logout. This trades a longer possible stolen-session lifetime for the requested remembered sign-in. Sign-out, device revocation, suspension and membership removal still stop access.
+- Renewal requires a currently valid token, account and membership, with expiry rechecked after the row lock. Previous-token replay revokes access. A visible page visit, return to the foreground or user input requests renewal, throttled to once per 15 minutes; idle timers, background polling and ordinary read verification do not renew it.
+- Switching/creating trips rechecks the valid source row under lock and inherits its current persisted deadline. First creation via the short-lived onboarding grant uses that grant's original authentication time plus 14 days. Browser-supplied deadlines are never authority.
+- Guests retain their immutable 24-hour account expiry, including through renewal. Trip date/time-zone changes cannot alter or revive sessions. A legacy still-valid session moves to the two-week policy on its next foreground rotation; expired, revoked or replayed credentials require fresh sign-in. No bulk extension or schema migration is needed; the historical `absolute_expires_at` column remains a mandatory validity gate but is now renewable for authenticated Google accounts.
 - **Settings → Identity & devices → Sign out** revokes the current session, not Google binding or remembered trip. **Switch trip** includes all active bound memberships, including past trips. Overview's Previous trip and Next trip buttons use the same path over the same memberships. Switch creates a replacement scoped session, revokes the source and audits both trips.
 - Disabled/removed identities remain excluded after fresh Google authentication. Do not extend travel dates, recreate members or bootstrap owners merely to repair login.
 
-Cookies are Secure/HttpOnly/SameSite under HTTPS. Device-session revocation remains server-side and independent of trip content.
+Cookies are Secure/HttpOnly/SameSite under HTTPS. Device-session revocation remains server-side and independent of trip content. Confirmed expiry/revocation/replay clears the cookie; a temporary refresh-server failure preserves it for a later retry rather than signing the user out.
 
 ## 5. Authorization
 

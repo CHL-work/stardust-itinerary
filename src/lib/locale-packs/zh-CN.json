@@ -822,7 +822,10 @@
     "effortLow": "低",
     "effortMedium": "中",
     "effortHigh": "高",
-    "chatEffort": "推理深度"
+    "chatEffort": "推理深度",
+    "modelPreferences": "AI 模型选择",
+    "showFreeModels": "显示免费模型",
+    "showFreeModelsHelp": "没有可用的 API 密钥时，免费模型仍会显示。"
   },
   "approval": {
     "event": "日程",

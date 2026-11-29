@@ -81,10 +81,10 @@ export async function testCompletedTripAccess(pool, connectionString) {
   const afterFresh = Date.now();
   for (const grant of [ownerGrant, memberGrant]) {
     assert.equal(grant.tripId, past.tripId);
-    assert.ok(grant.absoluteExpiresAt.getTime() >= beforeFresh + 30 * DAY_MS - 1000);
-    assert.ok(grant.absoluteExpiresAt.getTime() <= afterFresh + 30 * DAY_MS + 1000);
-    assert.ok(grant.expiresAt.getTime() >= beforeFresh + DAY_MS - 1000);
-    assert.ok(grant.expiresAt.getTime() <= afterFresh + DAY_MS + 1000);
+    assert.ok(grant.absoluteExpiresAt.getTime() >= beforeFresh + 14 * DAY_MS - 1000);
+    assert.ok(grant.absoluteExpiresAt.getTime() <= afterFresh + 14 * DAY_MS + 1000);
+    assert.ok(grant.expiresAt.getTime() >= beforeFresh + 14 * DAY_MS - 1000);
+    assert.ok(grant.expiresAt.getTime() <= afterFresh + 14 * DAY_MS + 1000);
     assert.ok(await session(grant));
   }
   assert.equal(ownerGrant.role, "owner");
@@ -119,7 +119,7 @@ export async function testCompletedTripAccess(pool, connectionString) {
   const returned = await login(owner);
   assert.equal(returned.tripId, past.tripId);
   assert.equal(await currentSelection(owner), past.tripId);
-  assert.ok(returned.absoluteExpiresAt.getTime() > persistedCap.getTime(), "Only fresh Google authentication renews the ceiling");
+  assert.ok(returned.absoluteExpiresAt.getTime() > persistedCap.getTime(), "Fresh Google authentication grants a new two-week window");
 
   // Invalid saved choices heal to an eligible membership, never another identity's trip.
   await select(member, past.tripId);
@@ -152,11 +152,21 @@ export async function testCompletedTripAccess(pool, connectionString) {
   assert.equal(active.absoluteExpiresAt.toISOString(), originalCap.toISOString());
   assert.equal(active.expiresAt.toISOString(), shorterExpiry.toISOString(), "Read verification does not itself rotate the activity credential");
   const rotated = await rotateSession(pool, config, activityGrant.rawToken);
-  assert.equal(rotated.absoluteExpiresAt.toISOString(), originalCap.toISOString());
-  assert.ok(rotated.expiresAt.getTime() >= beforeActivity + DAY_MS - 1000);
-  assert.ok(rotated.expiresAt.getTime() <= Date.now() + DAY_MS + 1000);
+  assert.equal(rotated.absoluteExpiresAt.toISOString(), rotated.expiresAt.toISOString());
+  assert.ok(rotated.expiresAt.getTime() >= beforeActivity + 14 * DAY_MS - 1000);
+  assert.ok(rotated.expiresAt.getTime() <= Date.now() + 14 * DAY_MS + 1000);
   await assert.rejects(() => rotateSession(pool, config, activityGrant.rawToken), /refresh replay detected/u);
   assert.equal(await verifySession(pool, config, rotated.rawToken), null);
+
+  // A still-active session can keep rolling beyond the former 30-day auth age.
+  // Existing unexpired sessions upgrade by activity, not by mass database rewrite.
+  const oldGrant = await login(owner);
+  await pool.query(`UPDATE auth_sessions SET created_at=CURRENT_TIMESTAMP-interval '40 days',
+    expires_at=CURRENT_TIMESTAMP+interval '1 hour',absolute_expires_at=CURRENT_TIMESTAMP+interval '1 hour' WHERE id=$1`, [oldGrant.sessionId]);
+  const renewedOld = await rotateSession(pool, config, oldGrant.rawToken);
+  assert.ok(renewedOld.expiresAt.getTime() >= Date.now() + 14 * DAY_MS - 1000);
+  assert.equal(renewedOld.absoluteExpiresAt.toISOString(), renewedOld.expiresAt.toISOString());
+  assert.ok(await session(renewedOld));
 
   // Creation inherits server state too; its distant trip dates cannot become a new ceiling.
   const creatorGrant = await login(owner), creator = await session(creatorGrant);
@@ -181,12 +191,15 @@ export async function testCompletedTripAccess(pool, connectionString) {
     await denyUnchanged(() => switchSessionTrip(pool, config, stale, current.tripId, null));
     await denyUnchanged(() => createTrip(pool, stale, newTripInput, createOptions));
     await denyUnchanged(() => createTrip(pool, stale, newTripInput));
-    if (cause !== "generation") assert.equal(await verifySession(pool, config, grant.rawToken), null);
+    if (cause !== "generation") {
+      assert.equal(await verifySession(pool, config, grant.rawToken), null);
+      await denyUnchanged(() => rotateSession(pool, config, grant.rawToken));
+    }
   }
 
   // Recheck the persisted ceiling after waiting on a session-row lock, not only
   // against the transaction's earlier CURRENT_TIMESTAMP or an earlier snapshot.
-  for (const operation of ["switch", "create"]) {
+  for (const operation of ["switch", "create", "rotate"]) {
     await select(owner, past.tripId);
     const grant = await login(owner), stale = await session(grant);
     const blocker = await pool.connect();
@@ -195,7 +208,7 @@ export async function testCompletedTripAccess(pool, connectionString) {
     const waitingPool = { connect: async () => {
       const client = await pool.connect();
       return { query: (sql, ...args) => {
-        if (sql.includes("locked_session")) signalRead();
+        if (sql.includes("locked_session") || sql.includes("locked_refresh")) signalRead();
         return client.query(sql, ...args);
       }, release: () => client.release() };
     } };
@@ -204,7 +217,7 @@ export async function testCompletedTripAccess(pool, connectionString) {
       await blocker.query("BEGIN");
       await blocker.query("SELECT id FROM auth_sessions WHERE id=$1 FOR UPDATE", [grant.sessionId]);
       const before = await snapshot();
-      work = (operation === "switch"
+      work = (operation === "rotate" ? rotateSession(waitingPool, config, grant.rawToken) : operation === "switch"
         ? switchSessionTrip(waitingPool, config, stale, current.tripId, null)
         : createTrip(waitingPool, stale, newTripInput, createOptions))
         .then(() => ({ allowed: true }), (error) => ({ allowed: false, error }));

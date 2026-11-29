@@ -822,7 +822,10 @@
     "effortLow": "Bajo",
     "effortMedium": "Medio",
     "effortHigh": "Alto",
-    "chatEffort": "Esfuerzo"
+    "chatEffort": "Esfuerzo",
+    "modelPreferences": "Selección de modelos de IA",
+    "showFreeModels": "Mostrar modelos gratuitos",
+    "showFreeModelsHelp": "Sin una clave API utilizable, los modelos gratuitos siguen visibles."
   },
   "approval": {
     "event": "Evento",

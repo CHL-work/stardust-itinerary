@@ -822,7 +822,10 @@
     "effortLow": "Rendah",
     "effortMedium": "Sedang",
     "effortHigh": "Tinggi",
-    "chatEffort": "Upaya penalaran"
+    "chatEffort": "Upaya penalaran",
+    "modelPreferences": "Pilihan model AI",
+    "showFreeModels": "Tampilkan model gratis",
+    "showFreeModelsHelp": "Tanpa kunci API yang dapat digunakan, model gratis tetap terlihat."
   },
   "approval": {
     "event": "Acara",

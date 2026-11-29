@@ -822,7 +822,10 @@
     "effortLow": "Niedrig",
     "effortMedium": "Mittel",
     "effortHigh": "Hoch",
-    "chatEffort": "Denkaufwand"
+    "chatEffort": "Denkaufwand",
+    "modelPreferences": "KI-Modellauswahl",
+    "showFreeModels": "Kostenlose Modelle anzeigen",
+    "showFreeModelsHelp": "Ohne nutzbaren API-Schlüssel bleiben kostenlose Modelle sichtbar."
   },
   "approval": {
     "event": "Termin",

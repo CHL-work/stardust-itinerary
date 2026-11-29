@@ -52,7 +52,7 @@ Domain transactions use short locks and revision checks. No database lock is hel
 
 Existing canonical events stay intact while pending replacements are reviewed. Private reads intersect current visibility and retained effective-audience snapshots; owner status does not grant canonical private access. Member removal preserves accounting/history with explicit reassignment and tombstones. [Member removal](PUBLIC_TRIPS_AND_MEMBERS.md) · [expenses](TRIP_EXPENSES.md).
 
-Authentication has a 24-hour rolling window within a fixed 30-day fresh-authentication ceiling, independent of trip dates. Switching/creating trips cannot reset that ceiling. Exact issuer/subject binding, opaque purpose-hashed tokens, CSRF/origin checks, membership revalidation and no-store responses are server boundaries. [Identity/security](IDENTITY_AND_SECURITY.md).
+Signed-in authentication lasts 14 days, renewed for another 14 days by valid foreground activity, independent of trip dates. There is no fixed 30-day logout; idle background tabs cannot renew sessions. Switching/creating trips inherits the current persisted deadline, and guests retain their fixed 24-hour expiry. Exact issuer/subject binding, opaque purpose-hashed tokens, CSRF/origin checks, membership revalidation and no-store responses are server boundaries. [Identity/security](IDENTITY_AND_SECURITY.md).
 
 ## AI transport boundary
 

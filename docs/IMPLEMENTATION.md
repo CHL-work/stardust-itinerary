@@ -4,12 +4,13 @@ Source map and safe verification guide. Runtime topology is in [architecture](AR
 
 ## 1. Implemented scope
 
-- Google-bound accounts, revocable rolling sessions, assigned/reusable invitations, trip switching, owner trip creation/date settings, safe member removal and owner trip deletion that keeps records.
+- Google-bound accounts, revocable 14-day sessions renewed by foreground activity, assigned/reusable invitations, trip switching, owner trip creation/date settings, safe member removal and owner trip deletion that keeps records. Guest expiry remains fixed at 24 hours (JOB-103).
 - Shared/private canonical events and visible pending projections, owner review/history, endpoint-specific transport rows, revisioned editing and cancelled-event tombstones.
 - Flight details on transport events (JOB-082), distinct plane icons (JOB-090), [location-local clocks for all events](EVENT_LOCAL_TIME.md) (JOB-091), and flight status checks in sponsored trips (JOB-083) or on an opted-in member's own key (JOB-094).
 - Per-person expense summaries, equal/exact splits, multiple bills per event, atomic linked-event bills and manual repayments.
 - AI through the official Codex SDK, Claude Agent SDK and Gemini REST API: text/pictures, typed proposals, private browseable history, bounded memory/clarification drafts, manual account instructions, isolated public research and recoverable delivery. AI-created events are trip-wide unless clearly solo (JOB-079), and AI expenses are split between everyone unless the request gives the parts (JOB-080).
 - Bring-your-own provider keys, encrypted at rest and isolated per request (JOB-061). Trip owners can share them with chosen members (JOB-063).
+- Account-scoped remembered chat models; a usable own key hides free choices unless **Settings → AI model choices → Show free models** is on (JOB-103). A missing named free model blocks submission instead of changing funding. Current Google tiers are Carbon, Neon, Hydrogen and Flash-Lite; OpenAI remains Sol/Astra 6.2.
 - One [AI tab](AI_TAB.md) of collapsible sections: 30-day token usage with an estimated cost, routine checks on the user's own key with model and effort, which turn on by themselves when a saved key passes the web search check, API keys, AI instructions, and Conversations with the chat, its effort setting and past conversations (JOB-093, JOB-094, JOB-096).
 - Keyless Free AI for every active member and guest (JOB-086, JOB-092, JOB-099): every eligible catalog model is selectable, defaulting to free without an own saved key; Reflection Beam, ERNIE 5.5 Flash and Particle-1 is the automatic order. Generation adapts to native schema, JSON-object or schema-prompt capabilities, in a schema dialect free providers compile, with one same-model JSON-object retry after a schema refusal; application validation never changes. Paid choices require that user's matching provider key. Text-only minimized context, pending review and exact request/upstream-attempt caps apply. The GKE web overlay enables and verifies the configuration; self-hosted base/Compose remains opt-in.
 - Default-off 24-hour guest accounts starting at Create Trip, with no seeded data. A guest may create one empty isolated trip; Google sign-in never merges guest data (JOB-089).
@@ -23,9 +24,9 @@ Not shipped: external MCP connector, structured preference collection (removed),
 
 ## 2. Stack
 
-Use `package.json` and lockfile, not copied install versions: Node 24 (`>=24 <25`), pnpm 11.19.0, Next 16.3.1, React 19.2.8, TypeScript 6.0.3, PostgreSQL via `pg`, Zod, Vitest and MapLibre. Codex SDK remains pinned to 0.165.0; Claude Agent SDK is lockfile-resolved. Keep pnpm's one-day release-age gate, with no exemption for Codex.
+Use `package.json` and lockfile, not copied install versions: Node 24 (`>=24 <25`), pnpm 11.19.0, Next 16.3.1, React 19.2.8, TypeScript 6.0.3, PostgreSQL via `pg`, Zod, Vitest and MapLibre. Codex SDK is pinned to 0.172.0; Claude Agent SDK is lockfile-resolved. Keep pnpm's one-day release-age gate, with no exemption for Codex.
 
-**GPT-6.2 compatibility:** 0.165.0 sends the requested 6.2 ID and effort but lacks its bundled model metadata. Offline captures use fallback metadata (no `text.verbosity` or `reasoning.context`) and can advertise `request_user_input`; the existing application tool guard rejects it rather than granting new capability. Do not rely on API-key `codex exec` to refresh that catalog: the capture made no discovery request. [JOB-102](jobs/JOB-102-codex-6-2-catalog.md) tracks a release-age-eligible SDK with the 6.2 catalog, followed by real CLI lockdown and offline transport checks. This limitation is not proof of a successful live answer. [Evidence](SOURCES.md#november-18-2026-gpt-62-models-and-codex-compatibility).
+**GPT-6.2 compatibility:** SDK 0.172.0 includes Sol/Astra 6.2 metadata. The real CLI's feature-report test and loopback request tests cover exact IDs/effort, known-model context, low verbosity and strict structured output with search on/off. Unnecessary MCP startup, TUI workspace and retained client-output features are explicitly off; reviewed context/transport/image-budget flags grant no tools. The forbidden-item guard remains. These synthetic transport checks do not establish live model access, quota or answer quality. [Evidence](SOURCES.md#november-29-2026-model-refresh-and-codex-transport).
 
 Next standalone is the release artifact. Builds run map-asset preparation; standalone staging must include static/public assets. The `Dockerfile` packages the standalone server (port 8080); `compose.yaml` adds PostgreSQL 17 for self-hosting.
 
@@ -88,7 +89,7 @@ Server secrets come from runtime configuration (environment or the deployment's 
 
 ## 7. Schema, release and rollback
 
-Current source has **67 SQL files through 0071**. Numeric gaps 0045–0048 are historical, not missing migrations to invent. Applied checksums cannot be rewritten. Review the [database compatibility checkpoints](DATABASE.md#compatibility-checkpoints) before choosing an older runtime: retain a zone-aware writer after 0067, and map 0071's saved GPT selections back before reverting to a build that lacks 6.2. Request history is never rewritten.
+Current source has **69 SQL files through 0073**. Numeric gaps 0045–0048 are historical, not missing migrations to invent. Applied checksums cannot be rewritten. Review the [database compatibility checkpoints](DATABASE.md#compatibility-checkpoints) before choosing an older runtime: retain a zone-aware writer after 0067 and map current model selections back before reverting to a build without them. Request history is never rewritten. Migration 0072 adds independent account picker preferences; 0073 updates Google selections and invalidates only their current routine eligibility, retaining historical verification evidence.
 
 Release and rollback procedures depend on the hosting option: see [deployment](DEPLOYMENT.md) and [self-hosting](SELF_HOSTING.md). Take and verify a backup before migrating a database that holds real data.
 

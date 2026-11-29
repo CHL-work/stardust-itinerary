@@ -34,7 +34,7 @@ describe("completed-trip login and bounded switching", () => {
   it("keeps preference/date ranking but does not use travel dates as a membership filter", async () => {
     const db = database();
     const grant = await signInExistingIdentity(db.pool, config, { identity, userAgent: null });
-    expect(grant).toMatchObject({ tripId: selected.trip_id, role: "editor", absoluteExpiresAt: new Date("2030-03-31T12:00:00Z"), expiresAt: new Date("2030-03-02T12:00:00Z") });
+    expect(grant).toMatchObject({ tripId: selected.trip_id, role: "editor", absoluteExpiresAt: new Date("2030-03-15T12:00:00Z"), expiresAt: new Date("2030-03-15T12:00:00Z") });
     const sql = db.query.mock.calls.map(([value]) => value).join("\n");
     expect(sql).toContain("(tm.trip_id = au.last_selected_trip_id) DESC");
     expect(sql).toContain("tm.status = 'active'");

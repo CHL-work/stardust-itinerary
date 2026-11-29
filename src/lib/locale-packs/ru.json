@@ -822,7 +822,10 @@
     "effortLow": "Низкая",
     "effortMedium": "Средняя",
     "effortHigh": "Высокая",
-    "chatEffort": "Глубина рассуждений"
+    "chatEffort": "Глубина рассуждений",
+    "modelPreferences": "Выбор моделей ИИ",
+    "showFreeModels": "Показывать бесплатные модели",
+    "showFreeModelsHelp": "Без действующего API-ключа бесплатные модели остаются видимыми."
   },
   "approval": {
     "event": "Событие",

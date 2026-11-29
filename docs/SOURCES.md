@@ -2,6 +2,15 @@
 
 This is a **dated evidence bibliography**, not setup instructions or current provider eligibility/pricing. Superseded alternatives (retired preference storage, earlier hosting plans) are not deployed or authorized. Follow [current architecture](ARCHITECTURE.md) and the relevant feature contract; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Recheck volatile primary sources when a new task depends on them; each section records its own check date, and later edits do not re-verify older sections.
 
+## November 29, 2026 model refresh and Codex transport
+
+- [OpenAI models](https://developers.openai.com/api/docs/models): GPT-6.2 Sol/Astra remain the current family; no speculative replacements.
+- Google's [model comparison](https://aistudio.google.com/docs/choosing-a-model), [Carbon](https://aistudio.google.com/docs/models/gemini-4-carbon), [Neon](https://aistudio.google.com/docs/models/gemini-4-neon) and [Hydrogen migration](https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen) document the current tiers, structured output, search and thinking levels. Carbon replaces Argon, Hydrogen replaces 3.8 Flash, and 3.5 Flash-Lite remains the low-cost tier. Stardust explicitly selects medium for Google 4 instead of inheriting high defaults. Vertex availability still depends on account and location; no alternate backend is tried.
+- [Google pricing](https://aistudio.google.com/docs/pricing): per million input/cached/output tokens, Carbon is $2/$0.10/$10 through November 30, then $4/$0.20/$20 from December 1; Neon $3/$0.15/$15; Hydrogen $1.50/$0.075/$7.50. Historical model prices remain available. Estimates exclude negotiated rates and allowances.
+- [Codex 0.172.0 source feature definitions](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/features/src/lib.rs) and npm metadata (published November 24 UTC) support the exact SDK update without a release-age exception. Installed-binary tests cover its actual feature report and loopback Sol/Astra requests, including strict JSON schema on generation requests (a non-generating connection warm-up has none). No provider key or real trip data is used; no live inference result is claimed.
+
+The older compatibility observations below remain dated evidence, not instructions to keep the old SDK.
+
 ## November 18, 2026 GPT-6.2 models and Codex compatibility
 
 Checked for JOB-101:

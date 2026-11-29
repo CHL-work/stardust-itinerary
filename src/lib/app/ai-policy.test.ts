@@ -205,9 +205,9 @@ describe("AI policy with the requester's own keys", () => {
 
   it("lets a key holder plan in an unsponsored trip and asks everyone else for a key", async () => {
     const own = await getAiPolicy(policyClient(0, "gpt-6.2-sol", { ownProviders: ["google"], sponsored: false }) as unknown as Pool, memberSession);
-    expect(own).toMatchObject({ model: "gemini-3.8-flash", limit: null, credentialSource: "own" });
-    const sameProviderDefault = await getAiPolicy(policyClient(0, "gemini-4-argon", { ownProviders: ["google"], sponsored: false }) as unknown as Pool, memberSession);
-    expect(sameProviderDefault).toMatchObject({ model: "gemini-4-argon", credentialSource: "own" });
+    expect(own).toMatchObject({ model: "gemini-4-hydrogen", limit: null, credentialSource: "own" });
+    const sameProviderDefault = await getAiPolicy(policyClient(0, "gemini-4-carbon", { ownProviders: ["google"], sponsored: false }) as unknown as Pool, memberSession);
+    expect(sameProviderDefault).toMatchObject({ model: "gemini-4-carbon", credentialSource: "own" });
     await expect(getAiPolicy(policyClient(0, "gpt-6.2-sol", { sponsored: false }) as unknown as Pool, memberSession))
       .rejects.toMatchObject({ reasonCode: "ai_key_required" });
   });
@@ -228,7 +228,7 @@ describe("AI policy with a trip owner's shared keys (JOB-063)", () => {
 
   it("falls back to the sponsor's provider default when the trip model's provider has no shared key", async () => {
     const policy = await getAiPolicy(policyClient(0, "gpt-6.2-sol", { sharedProviders: ["google"], sponsored: false }) as unknown as Pool, memberSession);
-    expect(policy).toMatchObject({ model: "gemini-3.8-flash", credentialSource: "shared" });
+    expect(policy).toMatchObject({ model: "gemini-4-hydrogen", credentialSource: "shared" });
   });
 
   it("prefers the member's own key, and is used before operator sponsorship", async () => {

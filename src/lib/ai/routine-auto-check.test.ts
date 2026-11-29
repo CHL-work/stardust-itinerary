@@ -19,7 +19,7 @@ describe("routine checks turning on by themselves (JOB-096, D-108)", () => {
   it("starts with the saved key's provider default, newest key first", () => {
     expect(routineAutoState(null, keys({ openai: 1 }), now)).toEqual({ state: "due", model: "gpt-6.2-astra", reason: null });
     expect(routineAutoCandidate(null, keys({ anthropic: 1 }), now)).toBe("claude-opus-5-5");
-    expect(routineAutoCandidate(null, keys({ google: 1 }), now)).toBe("gemini-4-argon");
+    expect(routineAutoCandidate(null, keys({ google: 1 }), now)).toBe("gemini-4-carbon");
     expect(routineAutoCandidate(null, keys({ openai: 1, anthropic: 5 }), now)).toBe("claude-opus-5-5");
     expect(routineAutoState(null, keys({}), now)).toBeNull();
   });
@@ -31,6 +31,17 @@ describe("routine checks turning on by themselves (JOB-096, D-108)", () => {
 
   it("never turns checks on for a member who turned them off", () => {
     expect(routineAutoState(row({ routine_opted_out: true }), keys({ openai: 20 }), now)).toBeNull();
+  });
+
+  it("rechecks a migrated model on the same provider without transferring old verification", () => {
+    const migrated = row({ routine_model: "gemini-4-carbon", routine_verified_model: "gemini-4-argon", routine_verified_at: at(10) });
+    const saved = keys({ google: 1, openai: 20 });
+    expect(routineAutoState(migrated, saved, now)).toEqual({ state: "due", model: "gemini-4-carbon", reason: null });
+    expect(routineAutoCandidate({ ...migrated, routine_opted_out: true }, saved, now)).toBeNull();
+    const failed = { ...migrated, routine_check_model: "gemini-4-carbon", routine_check_at: at(25), routine_check_result: "no_search" };
+    expect(routineAutoState(failed, saved, now)).toEqual({ state: "failed", model: "gemini-4-carbon", reason: "no_search" });
+    expect(routineAutoCandidate(failed, saved, now)).toBeNull();
+    expect(routineAutoCandidate(migrated, keys({ openai: 20 }), now)).toBe("gpt-6.2-astra");
   });
 
   it("shows a running check, then lets a stale one start again", () => {
@@ -45,9 +56,9 @@ describe("routine checks turning on by themselves (JOB-096, D-108)", () => {
     expect(routineAutoState(failed, keys({ openai: 1 }), now)).toEqual({ state: "failed", model: "gpt-6.2-astra", reason: "no_search" });
     expect(routineAutoState(failed, keys({ openai: 20 }), now)).toEqual({ state: "due", model: "gpt-6.2-astra", reason: null });
     // Another provider's key that was never checked is tried when it is the newest key; an older one is not.
-    expect(routineAutoState(failed, keys({ openai: 1, google: 20 }), now)).toEqual({ state: "due", model: "gemini-4-argon", reason: null });
-    const googleFailed = row({ routine_check_model: "gemini-4-argon", routine_check_at: at(10), routine_check_result: "auth" });
-    expect(routineAutoState(googleFailed, keys({ openai: 1, google: 5 }), now)).toEqual({ state: "failed", model: "gemini-4-argon", reason: "auth" });
+    expect(routineAutoState(failed, keys({ openai: 1, google: 20 }), now)).toEqual({ state: "due", model: "gemini-4-carbon", reason: null });
+    const googleFailed = row({ routine_check_model: "gemini-4-carbon", routine_check_at: at(10), routine_check_result: "auth" });
+    expect(routineAutoState(googleFailed, keys({ openai: 1, google: 5 }), now)).toEqual({ state: "failed", model: "gemini-4-carbon", reason: "auth" });
   });
 
   it("does nothing while checks work, and checks a key saved again with the chosen model", () => {

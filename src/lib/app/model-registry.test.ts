@@ -50,11 +50,11 @@ describe("owner AI model registry", () => {
     expect(aiSettingsSchema.safeParse({ ownerDefaultModel: GUEST_FREE_MODEL }).success).toBe(false);
   });
 
-  it("offers only GPT 6.2 and preserves the other providers", () => {
+  it("offers only current GPT and Gemini tiers, preserving Claude and the latest Lite", () => {
     expect([...selectableOwnerModels]).toEqual([
       "gpt-6.2-sol", "gpt-6.2-astra",
       "claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1",
-      "gemini-4-argon", "gemini-3.8-flash", "gemini-3.5-flash-lite",
+      "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.5-flash-lite",
     ]);
     for (const retired of [
       "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",

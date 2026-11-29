@@ -14,7 +14,7 @@ describe("routine model compatibility", () => {
 
   it("keeps omitted model and the non-OpenAI providers unchanged", () => {
     expect(aiPreferencesInputSchema.parse({ expectedRevision: 0, routine: { enabled: false } }).routine).toEqual({ enabled: false });
-    for (const model of ["claude-opus-5-5", "gemini-4-argon"]) {
+    for (const model of ["claude-opus-5-5", "gemini-4-carbon"]) {
       expect(aiPreferencesInputSchema.parse({ expectedRevision: 0, routine: { enabled: true, model } }).routine?.model).toBe(model);
     }
   });

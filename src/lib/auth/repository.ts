@@ -1135,18 +1135,25 @@ export async function rotateSession(
       user_id: string;
       role: SessionGrant["role"];
       absolute_expires_at: Date;
+      guest_expires_at: Date | null;
     }>(
-      `SELECT s.id, s.trip_id, s.member_id, s.user_id, tm.role, s.absolute_expires_at
+      `WITH locked_refresh AS MATERIALIZED (
+       SELECT s.id, s.trip_id, s.member_id, s.user_id, tm.role, s.expires_at, s.absolute_expires_at,
+              (to_jsonb(au)->>'guest_expires_at')::timestamptz AS guest_expires_at, oi.issuer
          FROM auth_sessions s
          JOIN trip_members tm ON tm.trip_id = s.trip_id AND tm.id = s.member_id
          JOIN app_users au ON au.id = s.user_id
+         JOIN oidc_identities oi ON oi.user_id = s.user_id
         WHERE s.token_hash = $1
           AND s.revoked_at IS NULL
-          AND s.expires_at > CURRENT_TIMESTAMP
-          AND s.absolute_expires_at > CURRENT_TIMESTAMP
           AND tm.user_id = s.user_id AND tm.status = 'active'
           AND (to_jsonb(au) ->> 'suspended_at') IS NULL
-        FOR UPDATE OF s`,
+        FOR UPDATE OF s
+       )
+       SELECT * FROM locked_refresh
+        WHERE expires_at > clock_timestamp() AND absolute_expires_at > clock_timestamp()
+          AND ((issuer = 'https://accounts.google.com' AND guest_expires_at IS NULL)
+            OR (issuer = 'urn:stardust:guest' AND guest_expires_at > clock_timestamp()))`,
       [tokenHash],
     );
     const row = current.rows[0];
@@ -1156,7 +1163,10 @@ export async function rotateSession(
 
     const newRawToken = createOpaqueToken();
     const newHash = hashOpaqueToken(config.authSecret, "session", newRawToken);
-    const expiresAt = rollingSessionExpiry(row.absolute_expires_at);
+    // Both persisted deadlines remain authorization gates. Only an unexpired,
+    // locked credential may move them; guest expiry is never renewable.
+    const absoluteExpiresAt = row.guest_expires_at ?? freshAuthenticationCeiling();
+    const expiresAt = rollingSessionExpiry(absoluteExpiresAt);
     await client.query(
       `UPDATE auth_sessions
           SET previous_token_hash = token_hash,
@@ -1164,9 +1174,10 @@ export async function rotateSession(
               generation = generation + 1,
               rotated_at = CURRENT_TIMESTAMP,
               last_seen_at = CURRENT_TIMESTAMP,
-              expires_at = $3
+              expires_at = $3,
+              absolute_expires_at = $4
         WHERE id = $1`,
-      [row.id, newHash, expiresAt],
+      [row.id, newHash, expiresAt, absoluteExpiresAt],
     );
     return {
       replayDetected: false as const,
@@ -1178,7 +1189,7 @@ export async function rotateSession(
         userId: row.user_id,
         role: row.role,
         expiresAt,
-        absoluteExpiresAt: row.absolute_expires_at,
+        absoluteExpiresAt,
       },
     };
   });

@@ -1,6 +1,6 @@
 # Account-owned AI keys
 
-Users paste OpenAI, Anthropic or Gemini API keys in **AI → API keys** ([the AI tab](AI_TAB.md)). A key belongs to the immutable app account and provider, not an email, trip or owner role. Saving it makes that provider's models available across the user's trips. Free AI remains selectable without a key. No server keys are imported and no sharing is enabled by saving a key; existing explicit sharing grants still apply.
+Users paste OpenAI, Anthropic or Gemini API keys in **AI → API keys** ([the AI tab](AI_TAB.md)). A key belongs to the immutable app account and provider, not an email, trip or owner role. Saving a validated, decryptable key makes that provider's models available across the user's trips and hides free choices by default; **Settings → Show free models** brings them back. Without a usable own key, free choices remain available. A successful key check is not a guarantee of quota or access to every provider model. No server keys are imported and no sharing is enabled by saving a key; existing explicit sharing grants still apply.
 
 ## Google key setup (JOB-089)
 

@@ -16,10 +16,10 @@ export const disabledCodexFeatures = [
   "in_app_browser", "in_app_chat", "in_app_local_automation", "in_app_dictation", "in_app_voice", "in_app_updates",
   // Connectors, plugins, skills and other tool sources.
   "apps", "plugins", "plugin_sharing", "remote_plugin", "skill_search", "skill_mcp_dependency_install", "tool_suggest",
-  "tool_call_mcp_elicitation", "workspace_dependencies",
+  "tool_call_mcp_elicitation", "workspace_dependencies", "mcp_lazy_stdio_startup",
   // Agents, hooks, memory, images and other side effects.
   "multi_agent", "multi_agent_v2", "hooks", "memories", "view_image", "image_generation", "goals",
-  "sleep_tool", "auth_elicitation",
+  "sleep_tool", "auth_elicitation", "tui_workspace", "retain_client_tool_outputs",
   // Code mode as a model-facing feature stays off. Its host, `code_mode_host`, stays on: since Codex 0.147 every
   // tool, web search included, runs through `codex-code-mode-host`, and with the host off each session fails
   // closed, so no turn could search (D-089). The host runs model-written JavaScript in a bare V8 isolate with no

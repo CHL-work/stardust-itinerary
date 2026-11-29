@@ -1,4 +1,5 @@
 import { requireAiCredential } from "@/lib/ai/credential-context";
+import { ownerModelRegistry } from "@/lib/app/types";
 import { AiProviderFailureError, type AiProviderFailureCode } from "@/lib/ai/provider-failure";
 
 /**
@@ -126,7 +127,7 @@ export async function generateWithGemini(input: {
   systemInstruction?: string;
   responseJsonSchema?: unknown;
   googleSearch?: boolean;
-  /** The user's chosen effort (JOB-094); omitted, the model's own default thinking level applies. */
+  /** A user override; otherwise use the reviewed registry default when present. */
   thinkingLevel?: "low" | "medium" | "high";
   maxOutputTokens?: number;
   signal?: AbortSignal;
@@ -136,13 +137,17 @@ export async function generateWithGemini(input: {
   const endpoint = input.endpoint === undefined ? geminiEndpoint() : input.endpoint;
   if (!endpoint) throw new AiProviderFailureError({ code: "AI_PROVIDER_AUTH_REQUIRED", provider: "google" });
   if (!modelPattern.test(input.model)) throw new AiProviderFailureError({ code: "AI_PROVIDER_MODEL_UNAVAILABLE", provider: "google" });
+  const profile = Object.hasOwn(ownerModelRegistry, input.model)
+    ? ownerModelRegistry[input.model as keyof typeof ownerModelRegistry] : null;
+  // Hydrogen/Neon default to high upstream. Keep app requests bounded without silently raising caps.
+  const thinkingLevel = input.thinkingLevel ?? (profile?.provider === "google" && "thinkingLevel" in profile ? profile.thinkingLevel : undefined);
   const body = {
     contents: [{ role: "user", parts: input.parts }],
     ...(input.systemInstruction ? { systemInstruction: { parts: [{ text: input.systemInstruction }] } } : {}),
     ...(input.googleSearch ? { tools: [{ googleSearch: {} }] } : {}),
     generationConfig: {
       ...(input.responseJsonSchema ? { responseMimeType: "application/json", responseJsonSchema: input.responseJsonSchema } : {}),
-      ...(input.thinkingLevel ? { thinkingConfig: { thinkingLevel: input.thinkingLevel } } : {}),
+      ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
       maxOutputTokens: input.maxOutputTokens ?? 16_384,
     },
   };

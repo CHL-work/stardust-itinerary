@@ -4,7 +4,7 @@ import { migrate } from "../../scripts/db/migration-lib.mjs";
 import { createGuestSession, GUEST_ISSUER, GuestAddressLimitError, GuestCapacityError, purgeExpiredGuests } from "../../src/lib/app/guest.ts";
 import { AppForbiddenError, createTrip, createTripMember, getAiPolicy, getAppOverview, inTransaction } from "../../src/lib/app/repository.ts";
 import { saveAiCredential } from "../../src/lib/ai/credentials.ts";
-import { consumeClaim, consumeJoinLink, issueJoinLink, verifySession } from "../../src/lib/auth/repository.ts";
+import { consumeClaim, consumeJoinLink, issueJoinLink, rotateSession, verifySession } from "../../src/lib/auth/repository.ts";
 import { issueAccountOnboarding, verifyAccountOnboarding } from "../../src/lib/auth/account-session.ts";
 import { createGuestTripFixture } from "./guest-fixture.mjs";
 
@@ -53,7 +53,7 @@ export async function testGuestAccounts(pool, connectionString) {
     const created = {tripId:explicit.tripId,grant:explicit.sessionGrant};
     assert.equal(await verifyAccountOnboarding(pool,config,empty.grant.rawToken),null,"single-use grant consumed");
     await assert.rejects(createTrip(pool,principal,input,{config,userAgent:null}));
-    const session = await verifySession(pool, config, created.grant.rawToken);
+    let session = await verifySession(pool, config, created.grant.rawToken);
     assert.ok(session);
     assert.equal(session.issuer, GUEST_ISSUER);
     const guestIdentity = {issuer:GUEST_ISSUER,subject:session.subject,emailHint:null,displayNameHint:"Guest"};
@@ -62,6 +62,12 @@ export async function testGuestAccounts(pool, connectionString) {
     assert.equal(session.tripId, created.tripId);
     const hours = (session.absoluteExpiresAt.getTime() - Date.now()) / 3_600_000;
     assert.ok(hours > 23.9 && hours <= 24, "the session ends with the guest account");
+    const originalGuestDeadline = session.absoluteExpiresAt;
+    created.grant = await rotateSession(pool, config, created.grant.rawToken);
+    assert.equal(created.grant.absoluteExpiresAt.toISOString(), originalGuestDeadline.toISOString(), "activity never extends a guest account");
+    assert.equal(created.grant.expiresAt.toISOString(), originalGuestDeadline.toISOString());
+    session = await verifySession(pool, config, created.grant.rawToken);
+    assert.ok(session);
     const overview = await getAppOverview(pool, session);
     assert.deepEqual({ isGuest: overview.session.isGuest, owner: overview.session.isOwner, keyRequired: overview.ai.keyRequired },
       { isGuest: true, owner: true, keyRequired: true });

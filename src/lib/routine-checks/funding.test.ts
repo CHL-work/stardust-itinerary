@@ -18,8 +18,8 @@ describe("routine check funding (JOB-094)", () => {
   });
 
   it("refuses a payer row whose model, effort or provider is not registered together", () => {
-    const row = { member_id: "m", user_id: "u", model: "gemini-3.8-flash", effort: "low", provider: "google" };
-    expect(payerFromRow(row)).toEqual({ memberId: "m", userId: "u", model: "gemini-3.8-flash", effort: "low", provider: "google" });
+    const row = { member_id: "m", user_id: "u", model: "gemini-4-hydrogen", effort: "low", provider: "google" };
+    expect(payerFromRow(row)).toEqual({ memberId: "m", userId: "u", model: "gemini-4-hydrogen", effort: "low", provider: "google" });
     expect(payerFromRow({ ...row, provider: "openai" })).toBeNull();
     expect(payerFromRow({ ...row, model: "gemini-1.0-pro" })).toBeNull();
     expect(payerFromRow({ ...row, effort: "max" })).toBeNull();

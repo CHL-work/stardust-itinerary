@@ -15,7 +15,7 @@ export const DESTINATION_LOOKUP_MODEL = "gpt-6.2-sol";
 export const DESTINATION_LOOKUP_PROMPT_VERSION = 1;
 export const DESTINATION_LOOKUP_TIMEOUT_MS = 20_000;
 const maxResponseBytes = 4_096;
-const pinnedCodexVersion = "0.165.0";
+const pinnedCodexVersion = "0.172.0";
 type FailureCode = "TIMEOUT" | "PROVIDER_UNAVAILABLE" | "INVALID_OUTPUT" | "TOOL_BLOCKED";
 export class TripDestinationProviderError extends Error {
   constructor(readonly code: FailureCode) {

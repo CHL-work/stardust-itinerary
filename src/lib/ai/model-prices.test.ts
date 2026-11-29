@@ -31,6 +31,8 @@ describe("published model prices (JOB-093)", () => {
       ["gpt-6-astra", 10, 1, 50],
       ["gpt-6.1-terra", 1, 0.05, 5],
       ["gpt-6-luna", 0.1, 0.01, 0.5],
+      ["gemini-4-argon", 2, 0.1, 10],
+      ["gemini-3.8-flash", 0.75, 0.075, 3.75],
     ] as const;
     for (const [model, input, cachedInput, output] of historical) {
       expect(isPricedModel(model)).toBe(true);
@@ -56,6 +58,18 @@ describe("published model prices (JOB-093)", () => {
     const usage = { model: "gemini-3.8-flash", inputTokens: 1_000_000, outputTokens: 0, cachedInputTokens: 0, webSearches: 4 };
     expect(estimateRequestUsd({ ...usage, at: "2026-12-31T23:00:00Z" })).toBeCloseTo(0.75 + 0.014, 9);
     expect(estimateRequestUsd({ ...usage, at: "2027-01-01T01:00:00Z" })).toBeCloseTo(1.5 + 0.014, 9);
+  });
+
+  it("prices current Gemini tiers and Carbon's December boundary without repricing history", () => {
+    const usage = { inputTokens: 1_000_000, outputTokens: 100_000, cachedInputTokens: 400_000, webSearches: 2 };
+    expect(estimateRequestUsd({ ...usage, model: "gemini-4-carbon", at: "2026-11-30T23:59:59.999Z" }))
+      .toBeCloseTo(0.6 * 2 + 0.4 * 0.1 + 0.1 * 10 + 0.014, 9);
+    expect(estimateRequestUsd({ ...usage, model: "gemini-4-carbon", at: "2026-12-01T00:00:00Z" }))
+      .toBeCloseTo(0.6 * 4 + 0.4 * 0.2 + 0.1 * 20 + 0.014, 9);
+    expect(estimateRequestUsd({ ...usage, model: "gemini-4-neon", at: "2026-11-29" }))
+      .toBeCloseTo(0.6 * 3 + 0.4 * 0.15 + 0.1 * 15 + 0.014, 9);
+    expect(estimateRequestUsd({ ...usage, model: "gemini-4-hydrogen", at: "2026-11-29" }))
+      .toBeCloseTo(0.6 * 1.5 + 0.4 * 0.075 + 0.1 * 7.5 + 0.014, 9);
   });
 
   it("treats missing or invalid token counts as zero", () => {

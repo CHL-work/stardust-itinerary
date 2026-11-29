@@ -15,8 +15,9 @@ export const selectableOwnerModels = [
   "claude-sonnet-5-5",
   "claude-opus-5-5",
   "claude-fable-5-1",
-  "gemini-4-argon",
-  "gemini-3.8-flash",
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
   "gemini-3.5-flash-lite",
 ] as const;
 
@@ -39,6 +40,8 @@ export const retiredOwnerModelReplacements = {
   "gpt-6-astra": "gpt-6.2-astra",
   "gpt-6.1-terra": "gpt-6.2-sol",
   "gpt-6-luna": "gpt-6.2-sol",
+  "gemini-4-argon": "gemini-4-carbon",
+  "gemini-3.8-flash": "gemini-4-hydrogen",
 } as const satisfies Record<string, SelectableOwnerModel>;
 
 /** Preserve unknown input so request schemas still reject unsupported explicit selections. */
@@ -73,6 +76,7 @@ type GoogleOwnerModelProfile = Readonly<{
   provider: "google";
   transport: "gemini_api";
   authenticationMode: "api_key";
+  thinkingLevel?: "low" | "medium" | "high";
 }>;
 
 type FreeGuestModelProfile = Readonly<{
@@ -122,15 +126,23 @@ export const ownerModelRegistry = {
     authenticationMode: "api_key",
     effort: "low",
   },
-  "gemini-4-argon": {
+  "gemini-4-carbon": {
     provider: "google",
     transport: "gemini_api",
     authenticationMode: "api_key",
+    thinkingLevel: "medium",
   },
-  "gemini-3.8-flash": {
+  "gemini-4-neon": {
     provider: "google",
     transport: "gemini_api",
     authenticationMode: "api_key",
+    thinkingLevel: "medium",
+  },
+  "gemini-4-hydrogen": {
+    provider: "google",
+    transport: "gemini_api",
+    authenticationMode: "api_key",
+    thinkingLevel: "medium",
   },
   "gemini-3.5-flash-lite": {
     provider: "google",
@@ -148,7 +160,7 @@ export const ownerModelRegistry = {
 export const providerDefaultModels = {
   openai: "gpt-6.2-sol",
   anthropic: "claude-sonnet-5-5",
-  google: "gemini-3.8-flash",
+  google: "gemini-4-hydrogen",
 } as const satisfies Record<KeyedModelProvider, OwnerModel>;
 
 /** The legacy marker is retained only to fence read-only archived chats. */

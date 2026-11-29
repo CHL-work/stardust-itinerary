@@ -42,14 +42,14 @@ export async function testGoogleKeyModes(pool, connectionString) {
       const secret = await readAiCredentialSecret(pool, userId, "google");
       assert.ok(secret);
       await withUserAiCredential({ source: "own", provider: "google", ...secret }, async () => {
-        assert.equal(new URL(geminiEndpoint()?.url("gemini-3.8-flash")).pathname, path);
+        assert.equal(new URL(geminiEndpoint()?.url("gemini-4-hydrogen")).pathname, path);
       });
       const visible = JSON.stringify(await listAiCredentials(pool, session, tripId));
       assert.ok(!visible.includes(syntheticKey) && !visible.includes("synthetic-project"), "only safe mode flags and key hint leave storage");
       assert.ok(!stored.ciphertext.includes(Buffer.from(syntheticKey)));
     };
-    const expressPath = "/v1/publishers/google/models/gemini-3.8-flash:generateContent";
-    const standardPath = "/v1/projects/synthetic-project/locations/global/publishers/google/models/gemini-3.8-flash:generateContent";
+    const expressPath = "/v1/publishers/google/models/gemini-4-hydrogen:generateContent";
+    const standardPath = "/v1/projects/synthetic-project/locations/global/publishers/google/models/gemini-4-hydrogen:generateContent";
     await check({ vertexExpress: true }, expressPath);
     await check({ vertexProject: "synthetic-project" }, standardPath);
     await check({ vertexExpress: true }, expressPath);
@@ -58,7 +58,7 @@ export async function testGoogleKeyModes(pool, connectionString) {
     assert.deepEqual(await row(), before, "a failed replacement preserves the prior key and routing");
     await assert.rejects(pool.query("UPDATE user_ai_credentials SET vertex_project='synthetic-project',vertex_location='global' WHERE user_id=$1", [userId]), { code: "23514" });
     await assert.rejects(pool.query("UPDATE user_ai_credentials SET provider='openai' WHERE user_id=$1", [userId]), { code: "23514" });
-    await check({}, "/v1beta/models/gemini-3.8-flash:generateContent");
+    await check({}, "/v1beta/models/gemini-4-hydrogen:generateContent");
     assert.equal((await row()).vertex_location, null);
   } finally {
     await pool.query("DELETE FROM user_ai_credentials WHERE user_id=$1", [userId]);

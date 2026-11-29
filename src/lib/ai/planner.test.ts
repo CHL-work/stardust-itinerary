@@ -1982,7 +1982,7 @@ describe("AI planner live-search and approval policy", () => {
   });
 
   it("plans with Gemini over its REST transport and grounds a required public lookup in Google Search", async () => {
-    const model = "gemini-3.8-flash";
+    const model = "gemini-4-hydrogen";
     mocks.getAiPolicy.mockResolvedValue({ enabled: true, model, usedToday: 0, limit: null });
     const output = { message: "Official public venue information.", proposals: [], sources: ["https://www.tokyo-skytree.jp/en/"] };
     mocks.gemini.mockResolvedValue({ text: JSON.stringify(output), modelVersion: model, inputTokens: 30, outputTokens: 10,
@@ -2307,7 +2307,7 @@ describe("AI planner live-search and approval policy", () => {
   });
 
   it("gives Gemini no search tool when the user asks for no online lookup", async () => {
-    const model = "gemini-4-argon";
+    const model = "gemini-4-carbon";
     mocks.getAiPolicy.mockResolvedValue({ enabled: true, model, usedToday: 0, limit: null });
     mocks.gemini.mockResolvedValue({ text: JSON.stringify({ message: "Using supplied facts only.", proposals: [], sources: [] }),
       modelVersion: model, inputTokens: 5, outputTokens: 5, cachedInputTokens: 0, webSearchQueries: [], groundingDomains: [] });

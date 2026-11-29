@@ -351,7 +351,7 @@ describe("isolated same-model public research", () => {
   it("refuses a Gemini answer whose reported search left the projected public subject", async () => {
     mocks.gemini.mockResolvedValue({ text: JSON.stringify({ facts: [fact] }), modelVersion: null, inputTokens: 1, outputTokens: 1,
       cachedInputTokens: 0, webSearchQueries: [query, "owner home address"], groundingDomains: [] });
-    await expect(runPublicResearch(input("gemini-3.8-flash"))).rejects.toMatchObject({ code: "AI_PUBLIC_RESEARCH_TOOL_BLOCKED" });
+    await expect(runPublicResearch(input("gemini-4-hydrogen"))).rejects.toMatchObject({ code: "AI_PUBLIC_RESEARCH_TOOL_BLOCKED" });
   });
   it("shares identical public prompts and output schemas across providers", async () => {
     await runPublicResearch(input());

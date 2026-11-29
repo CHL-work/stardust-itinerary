@@ -1,6 +1,6 @@
 import { isSelectableModel, modelProvider, routineDefaultModels } from "@/lib/ai/effort";
 import type { RoutineAutoCheck, RoutineCheckFailure } from "@/lib/ai/preferences-types";
-import type { KeyedModelProvider, SelectableOwnerModel } from "@/lib/app/types";
+import { normalizeRetiredModelId, type KeyedModelProvider, type SelectableOwnerModel } from "@/lib/app/types";
 
 /**
  * When routine checks turn on by themselves (JOB-096, D-108): they stay on while the member has a key that
@@ -58,8 +58,10 @@ export function routineAutoCandidate(row: RoutineAutoRow | null, keys: ReadonlyM
   if (row?.routine_opted_out || routineIsActive(row, keys)) return null;
   const model = row && isSelectableModel(row.routine_model) ? row.routine_model : null;
   const modelKey = model ? keys.get(modelProvider(model)) : undefined;
-  if (row?.routine_enabled && model && modelKey) {
-    // On, and its key was saved again after it passed: check that key with the chosen model.
+  const migratedVerification = Boolean(model && row?.routine_verified_model && row.routine_verified_model !== model
+    && normalizeRetiredModelId(row.routine_verified_model) === model);
+  if ((row?.routine_enabled || migratedVerification) && model && modelKey) {
+    // A key refresh or a retired-model replacement must check the chosen provider, not a newer unrelated key.
     return alreadyChecked(row, modelProvider(model), modelKey, now) ? null : model;
   }
   // Off, or on with a removed key: the most recently saved key, unless it was already checked.

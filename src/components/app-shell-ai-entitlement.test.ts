@@ -67,7 +67,9 @@ describe("paid model choices require the current user's own matching API key", (
   it("keeps composer choice separate from trip settings and filters both settings pickers", () => {
     const source = readFileSync("src/components/app-shell.tsx", "utf8");
     const submit = source.slice(source.indexOf("const askAi ="), source.indexOf("const switchAiConversation ="));
-    expect(submit).toContain("aiRequestModelChoice(overview.ai, selectedModel, ownKeyChoice, freeModels.catalog)");
+    expect(submit).toContain("aiRequestModelChoice(pickerAi, selectedModel, ownKeyChoice, freeModels.catalog)");
+    expect(source).toContain("ownKeyProviders: pickerPreferences?.usableProviders ?? []");
+    expect(source).toContain("freeAi: showFreeModels ? overview.ai.freeAi : null");
     expect(submit).not.toContain("session.isOwner");
     const model = source.slice(source.indexOf("const updateModel ="), source.indexOf("const saveTripSettings ="));
     expect(model).toContain("if (!overview?.ai.canSelectModel) return");

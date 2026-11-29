@@ -61,6 +61,9 @@ import { calendarImportMessages } from "@/lib/calendar/import-i18n";
 import { projectPersonalCalendarEvents, projectCalendarAwareTimelinePoints, type PersonalCalendarEvent, type PersonalCalendarPoint } from "@/lib/calendar/timeline";
 import type { CalendarSourceMetadata } from "@/lib/calendar/import-contracts";
 import { AiTab } from "@/components/ai-tab";
+import { AiModelSettings, useAiModelPreferences } from "@/components/ai-model-preferences";
+import { eligibleRememberedChoice } from "@/lib/ai/model-preferences-types";
+import { aiTabMessages } from "@/lib/ai/ai-tab-i18n";
 import { aiKeysMessages, type AiKeysCopy } from "@/lib/ai/keys-i18n";
 import { guestMessages } from "@/lib/app/guest-i18n";
 import { ownKeyModel, ownKeyModels } from "@/lib/ai/own-key-model";
@@ -1014,6 +1017,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   const [selectedModel, setSelectedModel] = useState<string>(DEFAULT_OWNER_MODEL);
   // A model choice never crosses trip/member identities or changes the trip's default model.
   const [requestModelChoice, setRequestModelChoice] = useState<{ scope: string; model: string } | null>(null);
+  const [modelPreferencesVersion, setModelPreferencesVersion] = useState(0);
   const [tripSettings, setTripSettings] = useState<TripSettingsDraft | null>(null);
   const tripSettingsSaving = useRef(false);
   const tripSettingsScopeRef = useRef<string | null>(null);
@@ -1134,9 +1138,18 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   }, [overviewRevalidation, setCalendarRead, setCalendarImport, setCalendarImportBusy, setCalendarConfirmation]);
 
   const aiScope = overview ? `${overview.trip.id}:${overview.session.memberId}` : null;
-  const ownKeyChoice = scopedAiModelChoice(requestModelChoice, aiScope);
-  const setOwnKeyChoice = (model: string) => { if (aiScope) setRequestModelChoice({ scope: aiScope, model }); };
   const aiTripId = overview?.trip.id ?? null;
+  const modelPreferenceScope = overview ? `${overview.trip.id}:${overview.session.memberId}:${overview.session.userId}` : null;
+  const modelPreferences = useAiModelPreferences(modelPreferenceScope, aiTripId, jsonRequest, `${(overview?.ai.ownKeyProviders ?? []).join(",")}:${modelPreferencesVersion}`);
+  const pickerPreferences = modelPreferences.state.preferences;
+  const showFreeModels = !pickerPreferences?.usableProviders.length || pickerPreferences.showFreeModels;
+  const pickerAi = overview ? { ...overview.ai, ownKeyProviders: pickerPreferences?.usableProviders ?? [],
+    freeAi: showFreeModels ? overview.ai.freeAi : null } : null;
+  const setOwnKeyChoice = (model: string) => {
+    if (!modelPreferenceScope) return;
+    setRequestModelChoice({ scope: modelPreferenceScope, model });
+    void modelPreferences.save({ modelChoice: model });
+  };
   const aiState: AiRecoveryState = aiRecovery?.scope === aiScope
     ? aiRecovery.value
     : { phase: "checking", request: null, result: null, error: null };
@@ -1152,8 +1165,10 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   const aiQuickReplyTime = aiThinking || aiQuickReplyGone ? null : aiQuickReplyAt(aiState, aiObservedAt);
   const quickAiOpen = quickAiScope !== null && quickAiScope === aiScope;
   const freeModels = useFreeModelCatalog(aiScope, aiTripId,
-    Boolean(overview?.ai.enabled && overview.ai.freeAi),
+    Boolean(pickerPreferences && overview?.ai.enabled && overview.ai.freeAi && showFreeModels),
     section === "today" || section === "itinerary" || section === "ai" || quickAiOpen);
+  const ownKeyChoice = eligibleRememberedChoice(scopedAiModelChoice(requestModelChoice, modelPreferenceScope) || pickerPreferences?.lastModelChoice || null,
+    ownKeyModels(pickerPreferences?.usableProviders ?? []), showFreeModels);
   const aiHistoryCopy = aiHistoryMessages(locale);
   const instructionsCopy = aiInstructionsMessages(locale);
   const aiImages = useAiImageDraft(aiScope);
@@ -2771,8 +2786,13 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   const askAi = async (event: FormEvent, conversationId = aiState.activeConversationId, purpose: "trip" | "preferences" = "trip") => {
     event.preventDefault();
     if (!overview || !aiPrompt.trim() || busy || aiThinking || aiImages.preparing || conversationId === undefined || purpose === "preferences") return;
-    const choice = aiRequestModelChoice(overview.ai, selectedModel, ownKeyChoice, freeModels.catalog);
+    if (!pickerPreferences || !pickerAi) return;
+    const choice = aiRequestModelChoice(pickerAi, selectedModel, ownKeyChoice, freeModels.catalog);
     if (choice.unavailable || (choice.free && aiImages.images.length > 0)) return;
+    const usedChoice = choice.free && choice.freeModel ? `free:${choice.freeModel}` : choice.model;
+    if (usedChoice && usedChoice !== pickerPreferences.lastModelChoice && !modelPreferences.state.saving) {
+      void modelPreferences.save({ modelChoice: usedChoice });
+    }
     await aiRecoveryClient.current?.submit({
       prompt: aiPrompt, locale, conversationId,
       ...(choice.model ? { model: choice.model } : {}),
@@ -3178,7 +3198,8 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
     createdByMemberId: overview.session.memberId, visibility: "trip", viewerMemberIds: [],
   });
 
-  const quickAiCard = (inSheet: boolean) => <AiCard locale={locale} overview={overview} messages={messages} prompt={aiPrompt} setPrompt={setAiPrompt}
+  const quickAiCard = (inSheet: boolean) => <AiCard locale={locale} overview={{ ...overview, ai: pickerAi ?? overview.ai }} messages={messages} prompt={aiPrompt} setPrompt={setAiPrompt}
+    modelPreferencesLoading={!pickerPreferences} modelPreferencesError={modelPreferences.state.failed} retryModelPreferences={modelPreferences.reload}
     reply={aiQuickReplyGone ? null : aiReply} sources={aiQuickReplyGone ? [] : aiSources} memory={aiQuickReplyGone ? null : aiMemory}
     busy={busy || aiThinking || aiState.activeConversationId === undefined} thinking={aiThinking} statusText={aiStatusText}
     selectedModel={selectedModel} setModel={updateModel} ownKeyChoice={ownKeyChoice} setOwnKeyChoice={setOwnKeyChoice} submit={askQuickAi}
@@ -3281,7 +3302,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
 
         {section === "ai" && <AiTab
           editorScope={`${overview.trip.id}:${overview.session.memberId}:${overview.session.userId ?? ""}`}
-          keysChanged={() => void refresh()} instructionsDirtyChanged={instructionsDirtyChanged}
+          keysChanged={() => { setModelPreferencesVersion((value) => value + 1); void refresh(); }} instructionsDirtyChanged={instructionsDirtyChanged}
           key={aiScope} tripId={overview.trip.id} locale={locale} messages={aiHistoryCopy}
           timeZone={overview.trip.timeZone} isOwner={overview.session.isOwner} recovery={aiState} request={jsonRequest}
           refreshToken={`${aiState.request?.requestId ?? aiState.result?.requestId ?? ""}:${aiState.phase}:${aiState.request?.status ?? ""}:${aiState.activeConversationId ?? ""}`}
@@ -3293,7 +3314,8 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
             aiRecoveryClient.current?.reset();
             void aiRecoveryClient.current?.check(true);
           }}
-          renderComposer={(conversationId, purpose) => <AiCard overview={overview} messages={messages}
+          renderComposer={(conversationId, purpose) => <AiCard overview={{ ...overview, ai: pickerAi ?? overview.ai }} messages={messages}
+            modelPreferencesLoading={!pickerPreferences} modelPreferencesError={modelPreferences.state.failed} retryModelPreferences={modelPreferences.reload}
             readOnly={purpose === "preferences"}
             locale={locale}
             prompt={aiPrompt} setPrompt={setAiPrompt} reply={aiState.error ? aiReply : null}
@@ -3347,6 +3369,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
 
 
         {section === "settings" && <section className="page-panel settings-grid">
+          <AiModelSettings locale={locale} state={modelPreferences.state} save={modelPreferences.save} reload={modelPreferences.reload} />
           <article className="settings-card"><h2>{messages.switchTripTitle}</h2><p>{messages.switchTripDescription}</p><label>{messages.currentTripField}<select data-feedback-action="trip_switch" value={overview.trip.id} disabled={busy} onChange={(event) => void switchTrip(event.target.value)}>{overview.availableTrips.map((trip) => <option value={trip.id} key={trip.id}>{trip.name} · {trip.role}</option>)}</select></label><small>{overview.trip.destinationName} · {overview.trip.startsOn} – {overview.trip.endsOn}</small>{overview.session.isGuest ? null : <button className="primary-button fit-button" disabled={busy} onClick={openNewTrip}><Plus size={16} /> {messages.createNewTrip}</button>}</article>
           {overview.session.isOwner && tripSettings?.scope === tripSettingsScope(overview) ? <TripSettingsCard settings={tripSettings} setSettings={setTripSettings} busy={busy} memberCount={overview.trip.memberCount} messages={messages} submit={saveTripSettings} locale={locale} /> : null}
           {overview.session.isOwner && !activityAccessLost ? <TripDeletionCard locale={locale} busy={busy} open={() => void previewTripDeletion()} /> : null}
@@ -4204,7 +4227,7 @@ export function aiFundingNote(ai: Overview["ai"], messages: Messages, keysCopy: 
   return keysCopy.ownKeyAccess;
 }
 
-export function AiCard({ overview, messages, prompt, setPrompt, reply, sources, memory, busy, thinking, statusText, selectedModel, ownKeyChoice = "", setOwnKeyChoice, freeCatalog, submit, newConversation, openHistory, historyLabel, imagePicker, readOnly = false, locale, heading = true, autoFocus = false }: {
+export function AiCard({ overview, messages, prompt, setPrompt, reply, sources, memory, busy, thinking, statusText, selectedModel, ownKeyChoice = "", setOwnKeyChoice, freeCatalog, submit, newConversation, openHistory, historyLabel, imagePicker, readOnly = false, locale, heading = true, autoFocus = false, modelPreferencesLoading = false, modelPreferencesError = false, retryModelPreferences }: {
   overview: Overview;
   messages: Messages;
   prompt: string;
@@ -4230,7 +4253,12 @@ export function AiCard({ overview, messages, prompt, setPrompt, reply, sources, 
   /** False inside a dialog that already shows the title. */
   heading?: boolean;
   autoFocus?: boolean;
+  modelPreferencesLoading?: boolean;
+  modelPreferencesError?: boolean;
+  retryModelPreferences?: () => void;
 }) {
+  if (modelPreferencesLoading) return <section className="ai-card"><p role="status">{modelPreferencesError ? aiTabMessages(locale ?? "en").loadFailed : aiTabMessages(locale ?? "en").loading}</p>
+    {modelPreferencesError && retryModelPreferences ? <button className="ghost-button" onClick={retryModelPreferences}>{aiTabMessages(locale ?? "en").usageRetry}</button> : null}</section>;
   const keysCopy = aiKeysMessages(locale ?? imagePicker?.locale ?? "en");
   const access = ownKeyAccess(overview.ai);
   const choice = aiRequestModelChoice(overview.ai, selectedModel, ownKeyChoice, freeCatalog);
@@ -4270,6 +4298,7 @@ export function AiCard({ overview, messages, prompt, setPrompt, reply, sources, 
         {newConversation ? <button data-feedback-action="ai_new" type="button" className="ai-conversation-button" disabled={busy} onClick={newConversation}><Plus size={14} /> {messages.newAiConversation}</button> : null}
       </div>
       {modelSelect}
+      {modelPreferencesError ? <p role="alert">{aiTabMessages(locale ?? "en").saveFailed}</p> : null}
       {overview.ai.enabled && overview.ai.freeAi && catalogNote ? <div className="free-model-status">
         <p className="policy-note" role="status">{catalogNote}</p>
       </div> : null}

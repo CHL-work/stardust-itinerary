@@ -26,7 +26,7 @@ describe("AI tab routine checks (JOB-094, JOB-096)", () => {
   it("offers only models of saved providers, defaulting to the provider's routine model at medium effort", () => {
     const html = render(state(preferences({ providers: ["anthropic", "google"] })));
     expect(html).toContain('<option value="claude-opus-5-5" selected="">claude-opus-5-5</option>');
-    expect(html).toContain("gemini-4-argon");
+    expect(html).toContain("gemini-4-carbon");
     expect(html).not.toContain("gpt-6.2-sol");
     expect(html).toContain('<option value="medium" selected="">Medium</option>');
     // What the checks do sits behind the section's single "?".

@@ -7,7 +7,7 @@ import type { AuthConfig } from "@/lib/auth/config";
 import { SessionUnavailableError, SignupPausedError } from "@/lib/auth/errors";
 import type { GoogleIdentity } from "@/lib/auth/google";
 import type { SessionGrant } from "@/lib/auth/repository";
-import { rollingSessionExpiry } from "@/lib/auth/session-lifetime";
+import { rollingSessionExpiry, SESSION_ROLLING_HOURS } from "@/lib/auth/session-lifetime";
 import { createDeviceLabel, createOpaqueToken, hashOpaqueToken, isOpaqueToken } from "@/lib/auth/tokens";
 import { GUEST_ISSUER } from "@/lib/auth/guest-identity";
 
@@ -150,7 +150,7 @@ export async function consumeAccountOnboarding(client: Pick<PoolClient,"query">,
      UPDATE auth_account_sessions account_session SET consumed_at=CURRENT_TIMESTAMP
        FROM locked_account
       WHERE account_session.id=locked_account.id AND locked_account.expires_at>clock_timestamp()
-      RETURNING account_session.created_at + interval '720 hours' AS absolute_expires_at`,[principal.accountSessionId,principal.userId,principal.issuer,principal.subject],
+      RETURNING account_session.created_at + interval '${SESSION_ROLLING_HOURS} hours' AS absolute_expires_at`,[principal.accountSessionId,principal.userId,principal.issuer,principal.subject],
   );
   if (result.rowCount !== 1) throw new SessionUnavailableError("Account sign-in expired. Sign in with Google again.");
   // Other devices authenticating the same account cannot extend this grant.

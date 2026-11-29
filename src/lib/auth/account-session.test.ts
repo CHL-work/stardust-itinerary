@@ -59,7 +59,7 @@ describe("separate account onboarding scope",() => {
     expect(await consumeAccountOnboarding(db.client,principal)).toEqual(new Date("2030-01-31T00:00:00Z"));
     expect(db.query).toHaveBeenCalledWith(expect.stringContaining("SET consumed_at=CURRENT_TIMESTAMP"),["account","user",identity.issuer,identity.subject]);
     const consumeSql=db.query.mock.calls.find(([sql])=>sql.includes("SET consumed_at=CURRENT_TIMESTAMP"))![0];
-    expect(consumeSql).toContain("account_session.created_at + interval '720 hours'");
+    expect(consumeSql).toContain("account_session.created_at + interval '336 hours'");
     expect(consumeSql).toContain("WITH locked_account AS MATERIALIZED");
     expect(consumeSql).toContain("locked_account.expires_at>clock_timestamp()");
     expect(consumeSql.indexOf("FOR UPDATE OF account_session")).toBeLessThan(consumeSql.indexOf("locked_account.expires_at>clock_timestamp()"));

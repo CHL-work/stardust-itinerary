@@ -133,7 +133,7 @@ export async function testAiPreferencesAndRoutine(pool, connectionString) {
     assert.equal(disruptions.succeededTrips, 1, JSON.stringify({ disruptions, runs }));
     const disruptionRequest = (await pool.query(`SELECT provider, requested_model, credential_source, credential_member_id, web_search_count
       FROM ai_requests WHERE trip_id=$1 AND feature='disruption_monitor'`, [todayTripId])).rows;
-    assert.deepEqual(disruptionRequest, [{ provider: "google", requested_model: "gemini-4-argon", credential_source: "own",
+    assert.deepEqual(disruptionRequest, [{ provider: "google", requested_model: "gemini-4-carbon", credential_source: "own",
       credential_member_id: todayOwner, web_search_count: 2 }]);
 
     // A key saved again must pass the search check again before it pays; a suspended account never pays.

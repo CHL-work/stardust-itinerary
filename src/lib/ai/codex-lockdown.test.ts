@@ -19,6 +19,10 @@ const harmlessDefaultFeatures = new Set([
   "guardian_approval", "guardian_reuse_parent_compaction", "incremental_tools", "instant_interrupt",
   "mcp_oauth_refresh_coordination", "mentions_v2", "prediction_preserve_parent_tools", "reasoning_effort_override",
   "secret_auth_storage", "system_proxy_fallback", "ultrafast_mode", "unbounded_connection_retries", "write_stdin_approval",
+  // Reviewed against 0.172.0's feature definitions: transport/context formatting, image limits and
+  // approval context only. None registers a tool; external tool sources remain explicitly off.
+  "code_mode_host_output_truncation", "deferred_tool_world_state", "guardian_include_additional_context",
+  "incremental_tools_legacy", "incremental_tools_legacy_gcp", "unified_image_budget", "untrusted_as_tool_output",
   // The transport for every tool since Codex 0.147; with it off a session fails closed and cannot even search.
   // Its V8 isolate has no file, network, process or environment API (D-089).
   "code_mode_host",
