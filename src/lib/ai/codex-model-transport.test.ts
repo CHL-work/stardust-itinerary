@@ -94,14 +94,30 @@ async function captureRequest(model: string, search: boolean): Promise<Capture[]
     const thread = codex.startThread({ model, modelReasoningEffort: model.endsWith("sol") ? "low" : "medium",
       sandboxMode: "read-only", workingDirectory: stateDirectory, skipGitRepoCheck: true,
       webSearchMode: search ? "live" : "disabled", approvalPolicy: "never" });
-    await expect(thread.run("Return a message saying ok.", {
+    const { events } = await thread.runStreamed("Return a message saying ok.", {
       signal: controller.signal,
       outputSchema: { type: "object", properties: { message: { type: "string" } }, required: ["message"], additionalProperties: false },
-    })).rejects.toThrow();
+    });
+    // SDK run() breaks on turn.failed. Its generator then removes the child's error listeners
+    // before that child has necessarily exited; aborting during cleanup can emit an unhandled
+    // AbortError. Drain the stream instead, so the SDK awaits process exit with listeners intact.
+    let turnFailed = false;
+    try {
+      for await (const event of events) {
+        if (event.type === "turn.failed") turnFailed = true;
+      }
+    } catch (error) {
+      // The loopback server deliberately refuses generation. No other stream/timeout error is OK.
+      expect(turnFailed).toBe(true);
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).message).toMatch(/^Codex Exec exited with code 1:/u);
+    }
+    expect(controller.signal.aborted, "the CLI must exit before the capture deadline").toBe(false);
+    expect(turnFailed, "the CLI must report the loopback refusal").toBe(true);
     return captured;
   } finally {
     clearTimeout(timer);
-    controller.abort();
+    // Abort only on the deadline above, never after the SDK has disposed its child listeners.
     for (const socket of sockets) socket.destroy();
     await new Promise<void>((resolve) => server.close(() => resolve()));
     // The CLI can finish emitting its error before Windows releases its SQLite handles.
