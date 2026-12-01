@@ -103,6 +103,9 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- **Release workflow:** completed requested changes are pushed and deployed through the existing CI-gated pipeline under the owner's standing authorization, without another approval prompt. Rollout verification and separate authority for unrelated infrastructure, secrets or destructive data operations remain required; rollback guidance now explicitly retains all applied migrations.
+  Routine-model reads also recover retired selections written by old pods during rollout without accepting old verification as proof for a new model; replacement checks stay on the same provider and preserve opt-outs.
+
 - **GPT 6.2 only (JOB-101, D-113):** OpenAI choices are Sol 6.2 (default, low effort) and Astra 6.2 (medium). Saved Sol, Terra and Luna choices move to Sol 6.2; Astra moves to Astra 6.2, including stale browser submissions. Migration 0071 updates current settings and defaults without rewriting request history; historical prices remain available for usage estimates. Member-funded routine checks default to Astra 6.2; destination lookups use Sol 6.2, about twice the former Terra token rates. Claude, Gemini, Free AI and funding/review rules are unchanged.
   Released after full local checks and CI; deployment and read-only checks passed. Codex remains pinned at 0.165.0 under the release-age gate, with catalog verification tracked in JOB-102. A real model answer remains unverified due to provider quota; the job records the evidence and limitation.
 

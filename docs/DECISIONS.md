@@ -342,6 +342,8 @@ Reviewed feedback summaries quote what users reported, so they are never filed i
 
 The owner chose to deploy every push to `main` without an approval step, since this is a personal app and a broken deploy is acceptable.
 
+Reaffirmed December 1, 2026: finishing an authorized implementation includes pushing it to `main`, letting the existing CI-gated pipeline deploy it, and verifying the result without another approval question. Tests and scope/security safeguards stay in force. This is not authority for unrelated work, destructive production-data operations, secret/IAM changes or hosting expansion.
+
 - **Trigger:** when CI passes for a push to `main`, the `deploy` workflow builds the image and runs `deploy/deploy.sh`.
 - **What still guards it:**
   - The `production` environment has no required reviewers, but accepts only `main`.

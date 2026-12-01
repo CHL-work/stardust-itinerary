@@ -29,6 +29,12 @@ export function isRoutineCheckFailure(value: unknown): value is RoutineCheckFail
   return typeof value === "string" && (checkFailures as readonly string[]).includes(value);
 }
 
+/** Normalize only the selected model; check and verification IDs are evidence of what actually ran. */
+export function selectedRoutineModel(row: RoutineAutoRow | null): SelectableOwnerModel | null {
+  const model = normalizeRetiredModelId(row?.routine_model);
+  return isSelectableModel(model) ? model : null;
+}
+
 function newestKeyProvider(keys: ReadonlyMap<KeyedModelProvider, Date>): KeyedModelProvider | null {
   let newest: KeyedModelProvider | null = null;
   for (const provider of keyedProviders) {
@@ -56,11 +62,12 @@ export function routineIsActive(row: RoutineAutoRow | null, keys: ReadonlyMap<Ke
 /** The model an automatic check would turn routine checks on with, or null when nothing should start. */
 export function routineAutoCandidate(row: RoutineAutoRow | null, keys: ReadonlyMap<KeyedModelProvider, Date>, now: Date): SelectableOwnerModel | null {
   if (row?.routine_opted_out || routineIsActive(row, keys)) return null;
-  const model = row && isSelectableModel(row.routine_model) ? row.routine_model : null;
+  const model = selectedRoutineModel(row);
   const modelKey = model ? keys.get(modelProvider(model)) : undefined;
+  const retiredSelection = Boolean(model && row?.routine_model !== model);
   const migratedVerification = Boolean(model && row?.routine_verified_model && row.routine_verified_model !== model
     && normalizeRetiredModelId(row.routine_verified_model) === model);
-  if ((row?.routine_enabled || migratedVerification) && model && modelKey) {
+  if ((row?.routine_enabled || retiredSelection || migratedVerification) && model && modelKey) {
     // A key refresh or a retired-model replacement must check the chosen provider, not a newer unrelated key.
     return alreadyChecked(row, modelProvider(model), modelKey, now) ? null : model;
   }

@@ -4,10 +4,10 @@ import { z } from "zod";
 import { withUserAiCredential } from "@/lib/ai/credential-context";
 import { readAiCredentialSecret } from "@/lib/ai/credentials";
 import {
-  aiEfforts, isAiEffort, isSelectableModel, modelProvider, ROUTINE_DEFAULT_EFFORT, routineDefaultModels, type AiEffort,
+  aiEfforts, isAiEffort, modelProvider, ROUTINE_DEFAULT_EFFORT, routineDefaultModels, type AiEffort,
 } from "@/lib/ai/effort";
 import type { AiPreferences } from "@/lib/ai/preferences-types";
-import { routineAutoState, routineIsActive, type RoutineAutoRow } from "@/lib/ai/routine-auto-check";
+import { routineAutoState, routineIsActive, selectedRoutineModel, type RoutineAutoRow } from "@/lib/ai/routine-auto-check";
 import { verifyRoutineWebSearch, type RoutineSearchCheck } from "@/lib/ai/routine-check-provider";
 import { AppConflictError, AppInvalidInputError, appendAudit, assertTrip, inTransaction } from "@/lib/app/repository";
 import { lockCurrentTripActor } from "@/lib/app/trip-authorization";
@@ -98,7 +98,7 @@ async function routineActivity(client: Db, userId: string): Promise<{ lastCheckA
 
 function view(row: PreferenceRow | null, keys: Map<KeyedModelProvider, Date>, activity: { lastCheckAt: string | null; checksToday: number },
   now = new Date()): AiPreferences {
-  const model = row && isSelectableModel(row.routine_model) ? row.routine_model : null;
+  const model = selectedRoutineModel(row);
   return {
     chatEffort: row && isAiEffort(row.chat_effort) ? row.chat_effort : null,
     routine: {
@@ -159,7 +159,7 @@ export async function saveAiPreferences(
     throw new AppConflictError("Your AI settings changed elsewhere. Reload before saving.");
   }
 
-  let routineModel: SelectableOwnerModel | null = current.row && isSelectableModel(current.row.routine_model) ? current.row.routine_model : null;
+  let routineModel = selectedRoutineModel(current.row);
   let routineEffort: AiEffort = current.row && isAiEffort(current.row.routine_effort) ? current.row.routine_effort : ROUTINE_DEFAULT_EFFORT;
   let verifiedNow = false;
   if (value.routine) {
@@ -188,8 +188,11 @@ export async function saveAiPreferences(
     if ((row?.revision ?? 0) !== value.expectedRevision) throw new AppConflictError("Your AI settings changed elsewhere. Reload before saving.");
     const keys = await keyTimes(client, session.userId);
     // Checks whose key was removed are off, so saving only the chat effort never needs that key.
-    const wasOn = Boolean(row?.routine_enabled && isSelectableModel(row.routine_model) && keys.has(modelProvider(row.routine_model)));
-    const enable = value.routine ? value.routine.enabled : wasOn;
+    const selectedModel = selectedRoutineModel(row);
+    const wasOn = Boolean(row?.routine_enabled && selectedModel && keys.has(modelProvider(selectedModel)));
+    // An older pod may have restored a retired ID during rollout. A chat-only save may normalize the
+    // selection but must pause it, never transfer the old model's verification to its replacement.
+    const enable = value.routine ? value.routine.enabled : wasOn && row?.routine_model === routineModel;
     if (enable && (!routineModel || !keys.has(modelProvider(routineModel)))) {
       throw new AppInvalidInputError("Add an API key for this model's provider first.");
     }

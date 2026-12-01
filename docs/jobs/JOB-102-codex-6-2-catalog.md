@@ -1,7 +1,7 @@
 ---
 id: JOB-102
 title: Codex SDK with a bundled GPT 6.2 catalog
-status: review
+status: done
 priority: P1
 depends_on: [JOB-101]
 claimant: Codex

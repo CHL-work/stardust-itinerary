@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ROUTINE_CHECK_STALE_MS, routineAutoCandidate, routineAutoState, type RoutineAutoRow } from "@/lib/ai/routine-auto-check";
+import { ROUTINE_CHECK_STALE_MS, routineAutoCandidate, routineAutoState, routineIsActive, selectedRoutineModel, type RoutineAutoRow } from "@/lib/ai/routine-auto-check";
 import type { KeyedModelProvider } from "@/lib/app/types";
 
 const at = (minute: number) => new Date(Date.UTC(2031, 4, 1, 9, minute));
@@ -42,6 +42,30 @@ describe("routine checks turning on by themselves (JOB-096, D-108)", () => {
     expect(routineAutoState(failed, saved, now)).toEqual({ state: "failed", model: "gemini-4-carbon", reason: "no_search" });
     expect(routineAutoCandidate(failed, saved, now)).toBeNull();
     expect(routineAutoCandidate(migrated, keys({ openai: 20 }), now)).toBe("gpt-6.2-astra");
+  });
+
+  it.each([
+    ["gemini-4-argon", "gemini-4-carbon"], ["gemini-3.8-flash", "gemini-4-hydrogen"],
+  ])("recovers a rolling-upgrade writer's %s selection without accepting its old verification", (retired, replacement) => {
+    const oldWriter = on(retired, 10);
+    const original = { ...oldWriter };
+    const saved = keys({ google: 1, openai: 20 });
+    expect(selectedRoutineModel(oldWriter)).toBe(replacement);
+    expect(routineIsActive(oldWriter, saved)).toBe(false);
+    expect(routineAutoState(oldWriter, saved, now)).toEqual({ state: "due", model: replacement, reason: null });
+    expect(routineAutoCandidate({ ...oldWriter, routine_enabled: false, routine_verified_model: null }, saved, now)).toBe(replacement);
+    expect(routineAutoCandidate({ ...oldWriter, routine_opted_out: true }, saved, now)).toBeNull();
+    const running = { ...oldWriter, routine_check_model: replacement, routine_check_at: at(29), routine_check_result: null };
+    expect(routineAutoCandidate(running, saved, now)).toBeNull();
+    expect(routineAutoState(running, saved, now)).toEqual({ state: "running", model: replacement, reason: null });
+    expect(routineAutoCandidate({ ...running, routine_check_result: "auth" }, saved, now)).toBeNull();
+    expect(routineIsActive({ ...oldWriter, routine_model: replacement }, saved)).toBe(false);
+    expect(oldWriter).toEqual(original);
+  });
+
+  it("does not turn unknown stored IDs into an eligible model", () => {
+    expect(selectedRoutineModel(row({ routine_model: "unrecognized" }))).toBeNull();
+    expect(selectedRoutineModel(null)).toBeNull();
   });
 
   it("shows a running check, then lets a stale one start again", () => {

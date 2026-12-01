@@ -111,6 +111,8 @@ Every push to `main` deploys once CI passes. When CI succeeds for a push to `mai
 1. builds and pushes the image, tagged with the commit SHA, unless that image already exists;
 2. runs [`deploy/deploy.sh`](../deploy/deploy.sh) in the `production` environment: shared objects and the database first, then a pre-migration backup, the migration job (which must succeed), the web rollout, effective free-AI/guest configuration verification, and a health check through the public URL.
 
+The owner has standing authorization for agents to push/deploy completed requested changes without asking again (D-078; [scope limits](../AGENTS.md)). Keep the test gates, check for newer work before pushing, and verify CI, rollout, public health and the actual deployed image revision. A health response alone does not identify the running commit.
+
 The GKE web-only [`web-free-ai.yaml`](../deploy/k8s/overlays/gke/patches/web-free-ai.yaml) enables keyless AI for all accounts, including guests: 10 requests/account/day, 60 instance requests/attempts/hour and 500/day. The picker shows every eligible zero-price catalog model; `FREE_AI_MODELS` only orders automatic fallback. The fixed endpoint and explicit process environment take precedence over mounted Node `--env-file` values, including legacy settings. To disable this lane, change `FREE_AI_ENABLED` in the overlay to `false` and deploy; a secret-file override alone cannot disable it. Base/Compose deployments still opt in.
 
 After rollout, `entrypoint.sh verify-free-ai-config --require-guest` checks effective settings without database or provider calls. It prints only enabled state, public model IDs, limits and guest/Turnstile mode. Guest mode must be enabled and its existing admission policy usable (configured Turnstile or an explicitly configured waiver); the check never creates a waiver or changes admission. Custom overlays may enable free AI without guest mode. A failed check fails the deployment workflow; it does not undo an already-completed rollout.
@@ -121,7 +123,7 @@ Image tags are immutable in Artifact Registry, so a commit's tag always names th
 
 To redeploy, run the workflow manually (**Actions → Deploy → Run workflow** on `main`), optionally with a revision. The revision must be a commit on `main`.
 
-**Rollback:** run the workflow (or `deploy/deploy.sh`) with an earlier SHA. Migrations are forward-only; an older release must still work with the newer schema. See [database](DATABASE.md).
+**Rollback:** run the workflow (or `deploy/deploy.sh`) with a compatible recovery SHA on `main`. Migrations are forward-only: the runner rejects applied receipts absent from that image, so a pre-migration image usually cannot pass deployment. Prefer a forward recovery commit retaining every applied migration and compatible readers/writers; a model rollback also needs the explicit current-setting mapping and paused checks in [database](DATABASE.md). Never remove migration receipts or history to force an old image through.
 
 On your own instance, add required reviewers to the `production` environment if you want to approve each deploy; the public instance deploys without approval by the owner's choice.
 

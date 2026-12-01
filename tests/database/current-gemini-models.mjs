@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { migrate } from "../../scripts/db/migration-lib.mjs";
 import { routineAutoCandidate, routineIsActive } from "../../src/lib/ai/routine-auto-check.ts";
+import { saveAiCredential } from "../../src/lib/ai/credentials.ts";
+import { claimRoutineAutoCheck, getAiPreferences, runRoutineAutoCheck, saveAiPreferences } from "../../src/lib/ai/preferences.ts";
+import { insertSession, verifySession } from "../../src/lib/auth/repository.ts";
+import { loadRoutinePayer } from "../../src/lib/routine-checks/funding.ts";
 
 /** Synthetic upgrade fixtures only; never run against a database containing real trips. */
 export async function testCurrentGeminiModels(pool, connectionString) {
@@ -39,7 +43,7 @@ export async function testCurrentGeminiModels(pool, connectionString) {
       destination_text,display_locale,prompt_version,entitlement,requested_model,effective_model,status,error_code,completed_at)
       VALUES($1,$2,$3,$4,$4,'Synthetic destination','en',1,'trip_creator',$5,$5,'failed','PROVIDER_UNAVAILABLE',CURRENT_TIMESTAMP)`,
     [lookupId, userId, randomUUID(), Buffer.alloc(32, 9), oldModel]);
-    records.push({ userId, tripId, requestId, lookupId, oldModel, model, optedOut });
+    records.push({ userId, tripId, memberId, requestId, lookupId, oldModel, model, optedOut });
   }
   const before = new Map((await pool.query("SELECT * FROM account_ai_preferences WHERE user_id=ANY($1::uuid[])",
     [records.map(row => row.userId)])).rows.map(row => [row.user_id, row]));
@@ -65,5 +69,68 @@ export async function testCurrentGeminiModels(pool, connectionString) {
         "recheck the same provider despite a newer unrelated key, unless explicitly opted out");
     }
     assert.deepEqual(row, expected, "only current selections, pending verification and independent revisions change");
+  }
+
+  // A still-serving old pod can write a retired selection after migration. Reads and replacement
+  // checks must recover without another migration or falsely accepting historical verification.
+  const previousKey = process.env.CREDENTIAL_ENCRYPTION_KEY;
+  process.env.CREDENTIAL_ENCRYPTION_KEY = randomBytes(32).toString("base64");
+  try {
+    const config = { authSecret: "synthetic-model-upgrade-secret-only", tripGraceDays: 2,
+      appBaseUrl: new URL("http://localhost:3100"), databaseUrl: connectionString };
+    for (const record of records.filter(record => record.model !== record.oldModel)) {
+      await pool.query("INSERT INTO oidc_identities(issuer,subject,user_id) VALUES('https://accounts.google.com',$1,$2)",
+        [`synthetic-upgrade-${randomUUID()}`, record.userId]);
+      const client = await pool.connect();
+      let session;
+      try {
+        const grant = await insertSession(client, config, { tripId: record.tripId, memberId: record.memberId, userId: record.userId,
+          role: "owner", absoluteExpiresAt: new Date(Date.now() + 86_400_000), userAgent: null });
+        session = await verifySession(pool, config, grant.rawToken);
+      } finally { client.release(); }
+      assert.ok(session);
+      await saveAiCredential(pool, session, record.tripId,
+        { provider: "google", apiKey: "synthetic-google-model-upgrade-key-only" }, async () => true);
+      await saveAiCredential(pool, session, record.tripId,
+        { provider: "openai", apiKey: "sk-synthetic-model-upgrade-key-only-0001" }, async () => true);
+      await pool.query(`UPDATE user_ai_credentials SET updated_at = CURRENT_TIMESTAMP -
+        CASE WHEN provider='google' THEN interval '2 minutes' ELSE interval '1 minute' END WHERE user_id=$1`, [record.userId]);
+      await pool.query(`UPDATE account_ai_preferences SET routine_model=$2, routine_enabled=$3, routine_verified_model=$2,
+        routine_verified_at=CURRENT_TIMESTAMP, routine_check_model=$2, routine_check_at=CURRENT_TIMESTAMP,
+        routine_check_result='ok', revision=revision+1 WHERE user_id=$1`, [record.userId, record.oldModel, !record.optedOut]);
+      let preferences = await getAiPreferences(pool, session, record.tripId);
+      assert.equal(preferences.routine.model, record.model);
+      assert.equal(preferences.routine.active, false);
+      assert.equal(await loadRoutinePayer(pool, record.tripId), null, "old-model verification cannot fund a replacement");
+      if (record.optedOut) {
+        assert.equal(await claimRoutineAutoCheck(pool, session, record.tripId), null);
+        assert.equal(preferences.routine.autoCheck, null);
+        continue;
+      }
+      assert.deepEqual(preferences.routine.autoCheck, { state: "due", model: record.model, reason: null });
+      if (record.oldModel === "gemini-4-argon") {
+        preferences = await saveAiPreferences(pool, session, record.tripId,
+          { expectedRevision: preferences.revision, chatEffort: "medium" },
+          { verify: async () => { throw new Error("Chat effort must not call a provider"); } });
+        assert.equal(preferences.routine.enabled, false, "chat-only normalization pauses rather than forging a passing check");
+        assert.equal(preferences.routine.optedOut, false);
+      }
+      const evidenceBeforeCheck = (await pool.query("SELECT routine_verified_model FROM account_ai_preferences WHERE user_id=$1", [record.userId])).rows[0];
+      assert.equal(evidenceBeforeCheck.routine_verified_model, record.oldModel);
+      const claims = (await Promise.all([claimRoutineAutoCheck(pool, session, record.tripId), claimRoutineAutoCheck(pool, session, record.tripId)])).filter(Boolean);
+      assert.equal(claims.length, 1, "concurrent new pods claim one replacement check");
+      assert.equal(claims[0].model, record.model, "keep Google despite a newer unrelated OpenAI key");
+      assert.equal(await loadRoutinePayer(pool, record.tripId), null);
+      assert.equal(await runRoutineAutoCheck(pool, session, record.tripId, claims[0], {
+        verify: async input => { assert.equal(input.model, record.model); return { ok: true }; },
+      }), "enabled");
+      assert.equal((await getAiPreferences(pool, session, record.tripId)).routine.active, true);
+      assert.equal((await loadRoutinePayer(pool, record.tripId)).model, record.model);
+      assert.equal(await claimRoutineAutoCheck(pool, session, record.tripId), null);
+    }
+    assert.deepEqual(await history(), oldHistory, "rollout recovery preserves historical request and lookup models");
+  } finally {
+    if (previousKey === undefined) delete process.env.CREDENTIAL_ENCRYPTION_KEY;
+    else process.env.CREDENTIAL_ENCRYPTION_KEY = previousKey;
   }
 }
