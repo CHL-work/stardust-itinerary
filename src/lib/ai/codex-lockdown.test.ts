@@ -15,7 +15,7 @@ import { destinationCodexBinary } from "@/lib/ai/trip-destination-provider";
  */
 const harmlessDefaultFeatures = new Set([
   "api_key_cyber_access_programs", "api_key_model_discovery", "bedrock_setup_wizard", "cli_daybreak", "code_mode_interrupt",
-  "compaction_image_budget", "content_item_kinds", "daemon_auto_start", "enable_request_compression", "fast_mode",
+  "compaction_image_budget", "content_item_kinds", "enable_request_compression", "fast_mode",
   "guardian_approval", "guardian_reuse_parent_compaction", "incremental_tools", "instant_interrupt",
   "mcp_oauth_refresh_coordination", "mentions_v2", "prediction_preserve_parent_tools", "reasoning_effort_override",
   "secret_auth_storage", "system_proxy_fallback", "ultrafast_mode", "unbounded_connection_retries", "write_stdin_approval",
@@ -23,6 +23,12 @@ const harmlessDefaultFeatures = new Set([
   // approval context only. None registers a tool; external tool sources remain explicitly off.
   "code_mode_host_output_truncation", "deferred_tool_world_state", "guardian_include_additional_context",
   "incremental_tools_legacy", "incremental_tools_legacy_gcp", "unified_image_budget", "untrusted_as_tool_output",
+  // 0.177.4: CLI onboarding/UI, summaries, deferred-tool presentation and a requirements-only
+  // daemon update policy (no daemon startup). model_catalog_lookup only registers inside the
+  // collab_tools_enabled gate in tools/spec_plan.rs; both forms of agent spawning stay off.
+  "concurrent_reasoning_summaries", "daemon_updates", "defer_async_user_messaging", "defer_goal_tools",
+  "gateway_setup_wizard", "gcp_setup_wizard", "hide_model_catalog_in_context", "model_catalog_lookup",
+  "omit_skill_descriptions", "pets", "pets_creation",
   // The transport for every tool since Codex 0.147; with it off a session fails closed and cannot even search.
   // Its V8 isolate has no file, network, process or environment API (D-089).
   "code_mode_host",
@@ -49,7 +55,10 @@ describe("Codex lockdown for in-app model turns", () => {
   it("turns the shell, exec, browsers, connectors, plugins, skills, agents, hooks, memories, images and history off", () => {
     expect(lockedDownCodexConfig.features).toMatchObject({ shell_tool: false, unified_exec: false, apps: false,
       multi_agent: false, hooks: false, view_image: false, memories: false, browser_use: false, computer_use: false,
-      plugins: false, remote_plugin: false, skill_search: false, image_generation: false });
+      plugins: false, remote_plugin: false, skill_search: false, image_generation: false,
+      mcp_connection_sharing: false, mcp_shared_repl_cwd: false, daemon_auto_start: false,
+      command_sessions_world_state: false, model_catalog_in_context: false, multi_agent_v2: false,
+      send_message_to_user_async: false });
     expect(lockedDownCodexConfig).toMatchObject({ mcp_servers: {}, apps: {}, hooks: {}, notify: [], agents: { enabled: false },
       skills: { bundled: { enabled: false } }, history: { persistence: "none" } });
     // Code mode stays off for the model; only its host stays on, as the tool transport (D-089).

@@ -6,6 +6,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ### Added
 
+- **Model maintenance (JOB-104):** documented the private daily model refresh and its independent release gates. Updated the public Codex SDK to 0.177.4 and tightened tool isolation. In-app API authentication and billing are unchanged.
+
 - **Two-week sign-in and remembered AI choices (JOB-103, D-114):** active signed-in use renews another 14 days without a fixed 30-day logout; expired/revoked sessions stay expired and guests keep 24 hours. A usable saved API key hides free models by default, with **Show free models** in Settings; the last eligible chat model is remembered per account across sign-ins. OpenAI remains GPT-6.2 Sol/Astra; Google adds Carbon, Neon and Hydrogen, replacing Argon/3.8 Flash while keeping the current low-cost 3.5 Flash-Lite tier. Current settings migrate, historical usage remains, and changed routine models must pass a new search check. Codex 0.172.0 adds the bundled GPT-6.2 catalog with tested tool lockdown and structured output; no release-age exception.
   - The loopback transport test drains the CLI to exit before cleanup, avoiding a Linux CI abort race while retaining the deadline, refusal and wire-schema assertions.
 

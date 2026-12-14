@@ -4,6 +4,7 @@ Job files for work in this repository, following the [job system](../JOB_SYSTEM.
 
 | Job | Title | Status |
 | --- | --- | --- |
+| [JOB-104](JOB-104-model-maintenance.md) | Private daily model maintenance | review |
 | [JOB-103](JOB-103-session-ai-preferences.md) | Two-week sessions and remembered AI choices | done |
 | [JOB-101](JOB-101-gpt-6-2.md) | GPT 6.2 only | done |
 | [JOB-102](JOB-102-codex-6-2-catalog.md) | Codex SDK with a bundled GPT 6.2 catalog | done (included in JOB-103) |

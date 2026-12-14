@@ -37,7 +37,7 @@ The last selected chat model is saved to the account, including a specifically n
 
 Tokens are input plus output; Anthropic cache reads are added because Anthropic reports them apart from input. Only requests the account's own keys paid for carry a cost. Free models, a key someone shares with you and the site's own AI show tokens and "—".
 
-Costs come from `src/lib/ai/model-prices.ts`: standard input, cached-input and output prices per million tokens, dated windows where a provider announced a change, and retained prices for retired models. GPT-6.2 Sol is $2/$0.10/$10 and Astra $8/$0.40/$40. Google Carbon is $2/$0.10/$10 through November 30, 2026, then $4/$0.20/$20; Neon is $3/$0.15/$15, Hydrogen $1.50/$0.075/$7.50, and Flash-Lite $0.30/$0.03/$2.50 ([sources](SOURCES.md#november-29-2026-model-refresh-and-codex-transport)). Anthropic's November 8 prices remain unchanged. Search fees are OpenAI and Anthropic $10 per thousand searches and Google $14 per thousand grounded requests, ignoring free allowances. The figure is an estimate: the provider's bill is final. Search counts are recorded from migration 0068 on (`ai_requests.web_search_count`), so earlier requests show token costs only.
+Costs come from `src/lib/ai/model-prices.ts`: standard input, cached-input and output prices per million tokens, dated windows where a provider announced a change, and retained prices for retired models. See the [active and historical rates](../src/lib/ai/model-prices.ts) and [dated evidence](SOURCES.md). Search fees are OpenAI and Anthropic $10 per thousand searches and Google $14 per thousand grounded requests, ignoring free allowances. The figure is an estimate: the provider's bill is final. Search counts are recorded from migration 0068 on (`ai_requests.web_search_count`), so earlier requests show token costs only.
 
 The chart is a hand-written SVG: 30 stacked daily bars in four validated categorical colors (separately stepped for dark mode), a legend, a tap or hover readout, and the two tables as its accessible equivalent.
 
@@ -84,7 +84,7 @@ The create-trip destination lookup ([destination defaults](TRIP_DESTINATION_DEFA
 
 Every path is tool-free and returns the same validated JSON; `account_ai_lookups` records the model, provider, transport and `credential_source`.
 
-Sol is the least expensive GPT-6.2 choice, but its standard token rates are twice the retired Terra rates previously used for own-key trip setup. This does not change the lookup quotas or enable another payer.
+Sol is the least expensive registered GPT choice. Changing a model never changes the payer or grants quota.
 
 ## Limits
 

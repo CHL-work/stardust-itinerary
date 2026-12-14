@@ -2,6 +2,11 @@
 
 This is a **dated evidence bibliography**, not setup instructions or current provider eligibility/pricing. Superseded alternatives (retired preference storage, earlier hosting plans) are not deployed or authorized. Follow [current architecture](ARCHITECTURE.md) and the relevant feature contract; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Recheck volatile primary sources when a new task depends on them; each section records its own check date, and later edits do not re-verify older sections.
 
+## December 13, 2026 maintenance and tool isolation
+
+- [Codex account CI guidance](https://learn.chatgpt.com/docs/auth/ci-cd-auth): dedicated private discovery only, serialized managed refresh. The public repository, its tests and the app do not receive this login.
+- [Codex 0.177.4](https://github.com/openai/codex/releases/tag/rust-v0.177.4) and [tool registration](https://github.com/openai/codex/blob/rust-v0.177.4/codex-rs/core/src/tools/spec_plan.rs): release-age gate retained. The app disables command-session state, daemon startup, shared MCP state, user messaging and tool catalog context. Installed CLI tests cover lockdown and strict generation requests against loopback, not subscriber or API entitlements.
+
 ## November 29, 2026 model refresh and Codex transport
 
 - [OpenAI models](https://developers.openai.com/api/docs/models): GPT-6.2 Sol/Astra remain the current family; no speculative replacements.

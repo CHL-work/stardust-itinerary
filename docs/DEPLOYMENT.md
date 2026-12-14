@@ -127,6 +127,12 @@ To redeploy, run the workflow manually (**Actions → Deploy → Run workflow** 
 
 On your own instance, add required reviewers to the `production` environment if you want to approve each deploy; the public instance deploys without approval by the owner's choice.
 
+### Model maintenance
+
+An external **private** GitHub Actions workflow checks the three vendor catalogs daily. A dedicated ChatGPT login is used only for discovery, never in this repo or the hosted app. No paid API fallback. The model returns data, not executable patches. Independent checks require a newer stable ID in the same provider/tier and matching official token prices. Unsupported renames, incompatible SDKs or unverifiable data require review.
+
+An isolated job runs `pnpm check` with synthetic PostgreSQL data. A separate publisher regenerates the changes from the same base and verifies the Git tree before a fast-forward push. CI and Deploy above still apply. Each replacement keeps pricing history, updates stale selections and pauses affected routine checks until freshly verified. No historical migration edits. To pause, disable the private workflow. Recover via a forward fix retaining migration receipts, aliases and billing history; never revert to an image missing an applied migration.
+
 ## Operations
 
 - **Logs:** `kubectl -n stardust logs deploy/stardust-web` (also in Cloud Logging). For CronJob runs, `kubectl -n stardust get jobs` and `kubectl logs job/<name>`.

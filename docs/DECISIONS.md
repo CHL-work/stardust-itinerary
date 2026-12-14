@@ -2,6 +2,10 @@
 
 Current decisions are summarized here; accepted direction does not imply implementation or current permission to act. [IMPLEMENTATION](IMPLEMENTATION.md) describes shipped scope; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Superseded detail remains in Git history; do not follow historical rollout commands.
 
+## D-115: Private daily model maintenance (December 13, 2026)
+
+The owner authorized subscription-only research and automatic publication of compatible, tested successors under D-072/D-078. The private checker is not a hosted app provider: no public code or app data runs in the login job, no paid API fallback, and no model-authored code is applied. The existing public CI and production gates remain mandatory. [Release contract](DEPLOYMENT.md#model-maintenance).
+
 ## D-114: Two-week sessions and account-level AI choices (accepted November 29, 2026)
 
 The owner requested renewable two-week sign-in, hidden free choices after a usable key is saved with a Settings override, remembered last chat model, and current Google/OpenAI models (JOB-103).

@@ -12,6 +12,7 @@ Where the project is going, in job-sized steps. Each job gets a file in [`jobs/`
 
 | Job | What | Status |
 | --- | --- | --- |
+| JOB-104 | Private daily model maintenance | Review: isolated discovery, compatibility tests and CI-gated releases (D-115) |
 | JOB-103 | Two-week sessions, remembered account AI choices and current Google/OpenAI models | Done: full release verification and rolling-upgrade checks passed; accepted for CI-gated main release under standing owner authority (D-114) |
 | JOB-101 | GPT 6.2 only, compatible selections and historical usage prices | Done: Sol/Astra 6.2, migration 0071 and stale-client aliases; CI/deployment and read-only checks passed. Live inference remains unverified due to provider quota; SDK catalog follow-up is JOB-102 (D-113) |
 | JOB-102 | Codex SDK with a bundled GPT 6.2 catalog | Done under JOB-103: eligible 0.172.0, reviewed lockdown and loopback structured-output tests; combined full verification passed |
