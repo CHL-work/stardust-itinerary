@@ -1,6 +1,6 @@
 # Privacy notice
 
-This notice covers the public instance at <https://stardust-itinerary.chl-work.com>, which the project's maintainer runs as a personal project (the operator). It describes what the software stores and shares. Last updated 13 December 2026.
+This notice covers the public instance at <https://stardust-itinerary.chl-work.com>, which the project's maintainer runs as a personal project (the operator). It describes what the software stores and shares. Last updated 14 December 2026.
 
 If you run your own instance, adapt this notice to your hosting and contact details, and link it with `PRIVACY_NOTICE_URL` (see [deployment](DEPLOYMENT.md)).
 
@@ -9,6 +9,12 @@ If you run your own instance, adapt this notice to your hosting and contact deta
 - **Google Cloud,** in Tokyo (`asia-northeast1`), hosts the service, its database and its encrypted backups.
 - **Neon,** a PostgreSQL service, keeps a daily copy of the database in Singapore, outside Google Cloud, so the service can be recovered if Google Cloud is unavailable.
 - **Cloudflare** carries every connection to the instance. For guests, it also runs the Turnstile check.
+
+## Personal planner pilot
+
+Stardust stores personal events, revisions, sharing addresses, invitation responses and access changes. Invited people can preview their invitation and see the shared event after acceptance. Removing access does not erase history or previously sent email. Email links are sent using your own mail app. A personal Google Calendar connection stores encrypted credentials until disconnected, and saved imports keep source identifiers to prevent duplicates.
+
+When you review an import with nearby candidates, a model may compare sanitized event titles, places and timing features using your own configured provider key (charges may apply). Without a key the free service gets only numeric and yes/no comparison features. The check cannot write events. [Details and model selection](WORKSPACE.md#import).
 
 ## What is stored
 

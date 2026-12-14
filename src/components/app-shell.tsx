@@ -118,6 +118,7 @@ import { aiHistoryMessages } from "@/lib/ai/history-i18n";
 import { aiRequestDeliveryTimeoutMs } from "@/lib/ai/request-budget";
 import { aiImageMessages, type AiImageMessages } from "@/lib/ai/image-i18n";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { workspaceMessages } from "@/lib/workspace/ui-i18n";
 import { NewBottomNav, QuickAiButton } from "@/components/new-ui/new-navigation";
 import { ItineraryDayJump, OverviewDayStrip, TripOverviewBar } from "@/components/new-ui/trip-overview-bar";
 import { TripAdjacentNav } from "@/components/trip-adjacent-nav";
@@ -930,7 +931,31 @@ function Modal({ title, children, close, closeLabel = "Close" }: { title: string
   );
 }
 
-export function AppShell({ locale, messages }: { locale: Locale; messages: Messages }) {
+type ShellProps = {
+  locale: Locale; messages: Messages; workspace?: "pilot" | "shared"; initialDay?: string;
+};
+
+// Trip state (drafts, private reads, active chat, notices and modal callbacks)
+// must never survive a membership change. Keep the document and common layout
+// mounted, but create a new state boundary with the already fetched overview.
+export function AppShell(props: ShellProps) {
+  const [target, setTarget] = useState<{id:string; data:Overview|null} | null>(null);
+  return <TripShell key={target?.id ?? "initial"} {...props} initialDay={target ? undefined : props.initialDay}
+    initialOverview={target?.data ?? null} switched={setTarget} />;
+}
+
+function overviewLoader(first: Overview|null) {
+  let seed = first;
+  return createRevalidationCoordinator(async () => {
+    const initial = seed;
+    seed = null;
+    return initial ?? jsonRequest<Overview>("/api/app/overview", { cache: "no-store" });
+  });
+}
+
+function TripShell({ locale, messages, workspace, initialDay, initialOverview, switched }: ShellProps & {
+  initialOverview: Overview|null; switched: (target:{id:string; data:Overview|null})=>void;
+}) {
   const router = useRouter();
   const memberCopy = memberManagementMessages(locale);
   const keysCopy = aiKeysMessages(locale);
@@ -940,7 +965,8 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   const cardCopy = mobileCardsMessages(locale);
   const paymentCopy = memberPaymentMessages(locale);
   const cardMutationPending = useRef(false);
-  const [overview, setOverview] = useState<Overview | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(initialOverview);
+  const switching = useRef(false);
   // Sharing AI keys (JOB-063) needs at least one key of the owner's own.
   const ownKeysToShare = (overview?.ai.ownKeyProviders?.length ?? 0) > 0;
   const [offlineSnapshot, setOfflineSnapshot] = useState<OfflineItinerarySnapshot | null>(null);
@@ -960,7 +986,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   const approvalHistoryOpenTripId = useRef<string | null>(null);
   const approvalHistoryKnownTripId = useRef<string | null>(null);
   const approvalHistoryObservedPendingCount = useRef<number | null>(null);
-  const [selectedOverviewDate, setSelectedOverviewDate] = useState<string | null>(null);
+  const [selectedOverviewDate, setSelectedOverviewDate] = useState<string | null>(initialDay ?? null);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const setSection = useCallback((next: Section) => {
     // The instructions editor lives on the AI tab (JOB-093): leaving it with unsaved text asks first.
@@ -1060,9 +1086,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
       : "unsupported"
   ));
 
-  const overviewRevalidation = useMemo(() => createRevalidationCoordinator(
-    () => jsonRequest<Overview>("/api/app/overview", { cache: "no-store" }),
-  ), []);
+  const overviewRevalidation = useMemo(() => overviewLoader(initialOverview), [initialOverview]);
 
   const refresh = useCallback(async ({
     mode = "fresh",
@@ -1070,7 +1094,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   }: { mode?: RevalidationMode; syncDrafts?: boolean } = {}) => {
     setLoadError(null);
     const result = await overviewRevalidation.run(mode);
-    if (!result.isLatest) return;
+    if (!result.isLatest || switching.current) return;
     if (!result.ok) {
       const fallbackFailure = result.error instanceof JsonRequestError
         ? { kind: "http-error" as const, status: result.error.status }
@@ -2937,18 +2961,28 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
   };
 
   const switchTrip = async (tripId: string) => {
-    if (!overview || tripId === overview.trip.id) return;
+    if (!overview || switching.current || tripId === overview.trip.id) return;
     if (!confirmInstructionsLeave()) return;
+    switching.current = true;
     setBusy(true);
-    setNotice("Switching trip…");
+    setNotice(null);
     try {
       await jsonRequest("/api/auth/trip", {
         method: "POST",
         body: JSON.stringify({ tripId }),
       });
-      window.location.reload();
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Unable to switch trips.");
+      clearFeedbackContext();
+      clearOfflineItinerarySnapshot();
+      const next = await jsonRequest<Overview>("/api/app/overview", {cache:"no-store"}).catch(()=>null);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("trip");
+      url.searchParams.delete("day");
+      window.history.replaceState(window.history.state,"",url);
+      switched({ id:tripId, data:next?.trip.id === tripId ? next : null });
+      window.scrollTo(0,0);
+    } catch {
+      switching.current = false;
+      setNotice(workspaceMessages(locale).loadFailed);
       setBusy(false);
     }
   };
@@ -3221,6 +3255,9 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
       </aside>
 
       <main className="main-content">
+        {workspace && <Link href="/workspace" className="planner-return" onClick={e=>{if(!confirmInstructionsLeave())e.preventDefault();}}>
+          <CalendarDays size={18} />{workspace==="pilot"?workspaceMessages(locale).home:workspaceMessages(locale).sharedWithMe}
+        </Link>}
         <header className={`topbar ${advancedStyles.feedbackSpace}`}><div><p className="eyebrow">{overview.trip.timeZone} · {overview.session.role}</p><h1>{section === "activity" ? activityMessages(locale).title : navItems.find((item) => item.id === section)?.label}</h1></div><div className="topbar-actions"><LocaleSwitcher locale={locale} />{overview.session.isOwner ? <button data-feedback-action="navigate" className="icon-button" aria-label="Approval request notifications" onClick={() => setSection("requests")}><Bell size={19} />{overview.approvalPendingCount > 0 ? <span className="notification-dot" /> : null}</button> : null}<Link className="owner-avatar" href="/auth/sessions" title={overview.session.displayName}>{overview.session.displayName.slice(0, 2).toUpperCase()}</Link></div></header>
         {overview.session.isGuest && overview.session.guestExpiresAt ? <GuestBanner locale={locale} expiresAt={overview.session.guestExpiresAt} timeZone={overview.trip.timeZone} needsKey={overview.ai.keyRequired === true} /> : null}
         {notice ? <div className="notice-banner" role="status"><span>{notice}{notice.includes("Google Calendar API is disabled") ? <> <a href={overview.calendar.setupUrl} target="_blank" rel="noreferrer">Enable the API</a></> : null}</span><button onClick={() => setNotice(null)} aria-label="Dismiss"><X size={15} /></button></div> : null}
@@ -3628,6 +3665,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
       {calendarImport && calendarImport.scope === calendarScope && overview.permissions.canEditItinerary ? <Modal title={calendarImportMessages(locale).title}
         closeLabel={calendarImportMessages(locale).cancel} close={() => { if (!calendarImportSaving.current) setCalendarImport(null); }}>
         <CalendarImportDialog key={`${calendarImport.scope}:${calendarImport.eventId}`} tripId={overview.trip.id} eventId={calendarImport.eventId}
+          checkDuplicates={workspace === "pilot"}
           memberId={overview.session.memberId} members={overview.members} locale={locale} timeZone={overview.trip.timeZone} request={jsonRequest}
           onBusyChange={(value) => { if (calendarScopeRef.current === calendarImport.scope) { calendarImportSaving.current = value; setCalendarImportBusy(value); } }}
           close={() => { if (!calendarImportSaving.current) setCalendarImport(null); }}

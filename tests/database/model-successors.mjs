@@ -6,11 +6,14 @@ const upgrades = [
   ["0074_model_successor.sql","gpt-6.2-astra","gpt-6.3-astra"],
   ["0075_model_successor.sql","claude-fable-5-1","claude-fable-5-2"],
   ["0076_mcp.sql"],
+  ["0077_workspace_access.sql"],
+  ["0078_personal_events.sql"],
+  ["0079_workspace_calendar.sql"],
 ];
 
 export async function testModelSuccessors(pool, connectionString) {
   for (const [migration, previous, next] of upgrades) {
-    if (migration === "0076_mcp.sql") {
+    if (!previous && !next) {
       assert.deepEqual(await migrate({ connectionString, through: migration }), [migration]);
       continue;
     }

@@ -35,6 +35,8 @@ import { feedbackOperationsCopy } from "@/lib/feedback/operations-i18n";
 import { getMessages } from "@/lib/i18n";
 import { dayMapMessages } from "@/lib/maps/i18n";
 import { mcpMessages } from "@/lib/mcp/i18n";
+import { workspaceMessages } from "@/lib/workspace/ui-i18n";
+import { workspaceGoogleMessages } from "@/lib/workspace/calendar-i18n";
 
 /**
  * Every locale pack section, with the English catalog it translates (JOB-084, D-096). Each value is the very
@@ -83,4 +85,6 @@ export const packCatalogs: Record<string, unknown> = {
   uiRefresh: uiRefreshMessages("en"),
   venueHours: venueHoursMessages.en,
   venueHoursUnverified: venueHoursUnverifiedMessages.en,
+  workspaceUi: workspaceMessages("en"),
+  workspaceGoogle: workspaceGoogleMessages("en"),
 };

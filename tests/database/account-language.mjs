@@ -24,6 +24,10 @@ export async function testAccountLanguage(pool, connectionString) {
     assert.equal(await readAccountLocale(pool,account.userId),null,"existing data is not relabeled as an explicit choice");
     assert.equal(await readGoogleSignInLocale(pool,identity),"en");
     const ceiling=(await pool.query("SELECT expires_at FROM auth_account_sessions WHERE id=$1",[account.accountSessionId])).rows[0].expires_at;
+    assert.equal((await pool.query(
+      "SELECT expires_at - created_at = interval '24 hours' AS correct FROM auth_account_sessions WHERE id=$1",
+      [account.accountSessionId],
+    )).rows[0].correct,true,"new no-trip Google sessions must last a full day");
     for(const locale of locales) await saveAccountLocale(pool,account,locale);
     await saveAccountLocale(pool,account,"ja-JP");
     assert.equal(await readAccountLocale(pool,account.userId),"ja-JP","a no-trip account saves its language");

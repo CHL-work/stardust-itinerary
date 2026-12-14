@@ -1,4 +1,6 @@
 import { testMcp } from "./mcp.mjs";
+import { testWorkspace } from "./workspace.mjs";
+import { testWorkspaceCalendar } from "./workspace-calendar.mjs";
 import { testModelSuccessors } from "./model-successors.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -7348,6 +7350,8 @@ test(
       await testAiPreferencesAndRoutine(appPool,connectionString);
       await testTripDestinations(appPool,connectionString);
       await testTripEdgeClocks(appPool,connectionString);
+      await testWorkspace(appPool);
+      await testWorkspaceCalendar(appPool);
       await testMcp(appPool,connectionString);
 
     } finally {

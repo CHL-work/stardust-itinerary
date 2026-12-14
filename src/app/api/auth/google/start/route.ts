@@ -27,5 +27,8 @@ export async function GET(request: NextRequest) {
   response.cookies.set(authCookieNames.oauthState, transaction.state, options);
   response.cookies.set(authCookieNames.oauthNonce, transaction.nonce, options);
   response.cookies.set(authCookieNames.oauthVerifier, transaction.codeVerifier, options);
+  if (request.nextUrl.searchParams.get("workspace") === "1") {
+    response.cookies.set("stardust.open-workspace", "1", options);
+  } else response.cookies.delete("stardust.open-workspace");
   return response;
 }

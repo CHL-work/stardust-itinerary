@@ -15,6 +15,9 @@ export async function POST(request: NextRequest) {
     requireSameOrigin(request, config);
     const session = await requireAuthenticatedSession(request, config);
     const body = switchTripSchema.parse(await request.json());
+    if (session.tripId === body.tripId) {
+      return NextResponse.json({ switched: false, tripId: session.tripId });
+    }
     const grant = await switchSessionTrip(
       getPool(config),
       config,

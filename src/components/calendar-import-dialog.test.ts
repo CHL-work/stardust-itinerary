@@ -82,8 +82,17 @@ describe("private Calendar import form", () => {
 
 describe("actual Calendar import/search handlers", () => {
   function save(request: ReturnType<typeof vi.fn> = vi.fn(async () => ({ status: "pending" }))) {
-    return { preview, draft, error: null, isTrustedGoogleMapsUrl, calendarImportPayload, calendarImportFailure, attempt: { current: null as CalendarImportInput | null }, saveInFlight: { current: false }, searchGeneration: { current: 0 }, active: { current: true }, tripId: "synthetic-trip", request, complete: vi.fn(), setBusy: vi.fn(), onBusyChange: vi.fn(), setLocked: vi.fn(), setError: vi.fn() };
+    return { preview, draft, token: null, advice: null, error: null, isTrustedGoogleMapsUrl, calendarImportPayload, calendarImportFailure, attempt: { current: null as CalendarImportInput | null }, saveInFlight: { current: false }, searchGeneration: { current: 0 }, active: { current: true }, tripId: "synthetic-trip", request, complete: vi.fn(), setBusy: vi.fn(), onBusyChange: vi.fn(), setLocked: vi.fn(), setError: vi.fn() };
   }
+  it("waits for the pilot duplicate check, then allows deliberate imports on a failed check",async () => {
+    const bindings = { ...save(), token: "synthetic-preview", advice: null as null | {status:string} };
+    const send = () => closure<(e:{preventDefault:()=>void})=>Promise<void>>("submit",bindings)({preventDefault:vi.fn()});
+    await send();
+    expect(bindings.request).not.toHaveBeenCalled();
+    bindings.advice = {status:"unavailable"};
+    await send();
+    expect(bindings.request).toHaveBeenCalledOnce();
+  });
   it("holds one exact source-bound payload across failed response and retry", async () => {
     const request = vi.fn().mockRejectedValueOnce(new Error("Network lost")).mockResolvedValueOnce({ status: "pending" }); const bindings = save(request);
     const submit = closure<(event: { preventDefault: () => void }) => Promise<void>>("submit", bindings);

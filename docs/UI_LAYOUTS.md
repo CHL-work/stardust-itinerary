@@ -1,5 +1,7 @@
 # Screen layout
 
+The [planner](WORKSPACE.md) has a date picker, day/week/month/agenda switcher, Google import and one primary Add event action. Personal items default to unbadged private; shared and trip items identify their source. Switching trips retains the document but discards the old trip view.
+
 The app has one layout for phone and desktop web: light by default, dark when the system asks for it, with large text and clear cards. It began in JOB-048 as the "new" layout beside the original dark **classic** layout and a toggle between them. Classic and the toggle were retired in JOB-081 ([D-093](DECISIONS.md)). `AppShell` owns all state, handlers, API calls and permission checks; the layout is presentation only.
 
 Create Trip offers Auto destination lookup, a manual fallback and an editable suggested currency; see [destination defaults](TRIP_DESTINATION_DEFAULTS.md). The live Overview has no previous/next buttons: day chips select the day, and phone swipe and offline day navigation remain.

@@ -85,7 +85,8 @@ export async function issueAccountOnboarding(
     const rawToken = createOpaqueToken();
     const inserted = await client.query<{expires_at:Date}>(
       `INSERT INTO auth_account_sessions (id,user_id,issuer,subject,token_hash,expires_at)
-       VALUES ($1,$2,$3,$4,$5,CURRENT_TIMESTAMP + interval '15 minutes') RETURNING expires_at`,
+       VALUES ($1,$2,$3,$4,$5,CURRENT_TIMESTAMP + CASE WHEN to_regclass('public.workspace_pilots') IS NULL
+         THEN interval '15 minutes' ELSE interval '24 hours' END) RETURNING expires_at`,
       [randomUUID(),userId,identity.issuer,identity.subject,hashOpaqueToken(config.authSecret,"account-onboarding",rawToken)],
     );
     await client.query("COMMIT");

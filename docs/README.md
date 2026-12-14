@@ -45,6 +45,7 @@ Every document in this repository, by area, with one line each. The [README](../
 
 ## AI
 
+- [Personal planner](WORKSPACE.md) — pilot, date views, trip overlays, invitations and duplicate review.
 - [Personal AI apps via MCP](MCP.md) — setup, consent, tools, expiry and revocation.
 
 - [AI and agents](AI_AND_AGENTS.md): how requests flow, proposals instead of direct writes, and trust boundaries. Start here.

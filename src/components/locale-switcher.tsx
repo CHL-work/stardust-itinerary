@@ -21,7 +21,11 @@ export function LocaleSwitcher({ locale }: { locale: Locale }) {
       setSaving(false); setFailed(true); return;
     }
     setOpen(false); setSaving(false);
-    router.push(`/${next}`);
+    if (window.location.pathname === "/workspace") {
+      const params = new URLSearchParams(window.location.search);
+      params.set("locale", next);
+      router.replace("/workspace?" + params.toString());
+    } else router.push(`/${next}`);
   }
 
   useEffect(() => {

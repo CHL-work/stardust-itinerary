@@ -81,6 +81,9 @@ describe("database migration contracts", () => {
       "0074_model_successor.sql",
       "0075_model_successor.sql",
       "0076_mcp.sql",
+      "0077_workspace_access.sql",
+      "0078_personal_events.sql",
+      "0079_workspace_calendar.sql",
     ]);
 
     const sql = await Promise.all(

@@ -1,5 +1,7 @@
 # Database Contract
 
+**0077–0079 (JOB-106)** extend new onboarding grants to 24 hours and add default-empty enrollment, account events, event audiences, revision and audit records, encrypted Calendar access, occurrence receipts and metered duplicate checks. No trip backfill or conversion. [Planner](WORKSPACE.md) · [rollout and recovery](DEPLOYMENT.md#personal-planner-pilot).
+
 **0076 (JOB-105)** adds MCP clients, trip grants, spent refresh hashes, idempotent proposal receipts and grant revocation triggers. No changes to past trip content. [Access and rollback](MCP.md).
 
 Current schema, transaction and recovery constraints. Where PostgreSQL runs, how backups are scheduled and how a release applies migrations are hosting choices described in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). This file does not authorize migrating, restoring or seeding any particular database.

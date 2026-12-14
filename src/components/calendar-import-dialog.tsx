@@ -7,6 +7,9 @@ import type { CalendarImportInput, CalendarImportPreview, CalendarImportResult }
 import type { CalendarLocationSearchResult } from "@/lib/calendar/location-search-types";
 import type { Locale } from "@/lib/i18n";
 import styles from "./calendar-import.module.css";
+import type { CalendarAdvice } from "@/lib/workspace/calendar-types";
+import { CalendarAdvicePanel } from "@/components/workspace-google";
+import { workspaceGoogleMessages } from "@/lib/workspace/calendar-i18n";
 
 export type CalendarImportDraft = { visibility: "private" | "trip"; viewerMemberIds: string[];
   itemType: "activity" | "meal" | "lodging" | "note"; locationName: string; mapUrl: string; aiReceiptToken?: string };
@@ -25,10 +28,11 @@ export function calendarImportPayload(preview: CalendarImportPreview, draft: Cal
     ...(draft.aiReceiptToken ? { aiReceiptToken: draft.aiReceiptToken } : {}) };
 }
 
-export function CalendarImportForm({ preview, draft, members, memberId, locale, timeZone, busy, locked, error, change, submit, close, search, refreshPreview }: {
+export function CalendarImportForm({ preview, draft, members, memberId, locale, timeZone, busy, locked, error, change, submit, close, search, refreshPreview, checking }: {
   preview: CalendarImportPreview; draft: CalendarImportDraft; members: readonly Member[]; memberId: string; locale: Locale; timeZone: string;
   busy: boolean; locked: boolean; error: string | null; change: (draft: CalendarImportDraft) => void; submit: (event: FormEvent) => void; close: () => void;
   search?: ReactNode;
+  checking?: boolean;
   refreshPreview?: () => void;
 }) {
   const copy = calendarImportMessages(locale);
@@ -56,16 +60,32 @@ export function CalendarImportForm({ preview, draft, members, memberId, locale, 
     {!locked ? search : null}
     {draft.aiReceiptToken ? <p className={styles.hint}>{copy.aiReview}</p> : null}
     <div className={styles.actions}>{refreshPreview ? <button type="button" className="primary-button fit-button" disabled={busy} onClick={refreshPreview}>{busy ? copy.loading : copy.refreshPreview}</button>
-      : <button type="submit" className="primary-button fit-button" disabled={busy}>{busy ? copy.saving : locked ? copy.retry : copy.save}</button>}<button type="button" className="ghost-button" disabled={busy} onClick={close}>{copy.cancel}</button></div>
+      : <button type="submit" className="primary-button fit-button" disabled={busy || checking}>{busy ? copy.saving : locked ? copy.retry : copy.save}</button>}<button type="button" className="ghost-button" disabled={busy} onClick={close}>{copy.cancel}</button></div>
   </form>;
 }
 
-export function CalendarImportDialog({ tripId, eventId, memberId, members, locale, timeZone, request, complete, close, onBusyChange }: {
+export function CalendarImportDialog({ tripId, eventId, memberId, members, locale, timeZone, request, complete, close, onBusyChange, checkDuplicates }: {
+  checkDuplicates?: boolean;
   tripId: string; eventId: string; memberId: string; members: readonly Member[]; locale: Locale; timeZone: string;
   request: Request; complete: (result: CalendarImportResult) => void; close: () => void; onBusyChange?: (busy: boolean) => void;
 }) {
   const copy = calendarImportMessages(locale);
   const [preview, setPreview] = useState<CalendarImportPreview | null>(null);
+  const [checked, setChecked] = useState<{token:string; advice:CalendarAdvice} | null>(null);
+  const token = checkDuplicates && preview && !preview.existing ? preview.previewToken : null;
+  const advice = checked?.token === token ? checked.advice : null;
+  useEffect(() => {
+    if (!token) return;
+    let current=true;
+    const controller=new AbortController();
+    const timer=window.setTimeout(()=>controller.abort(),50_000);
+    void request<CalendarAdvice>("/api/workspace/calendar", { method:"POST",signal:controller.signal,
+      body:JSON.stringify({action:"trip-check", previewToken:token}) })
+      .then(result=>{ if(current) setChecked({token,advice:result}); })
+      .catch(()=>{ if(current) setChecked({token,advice:{status:"unavailable",model:null,matches:[]}}); })
+      .finally(()=>window.clearTimeout(timer));
+    return ()=>{ current=false;controller.abort();window.clearTimeout(timer); };
+  }, [request,token]);
   const [draft, setDraft] = useState<CalendarImportDraft>({ visibility: "private", viewerMemberIds: [], itemType: "activity", locationName: "", mapUrl: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false); const [locked, setLocked] = useState(false);
@@ -96,7 +116,7 @@ export function CalendarImportDialog({ tripId, eventId, memberId, members, local
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!preview || preview.existing || saveInFlight.current || error === "stale") return;
+    if (!preview || preview.existing || saveInFlight.current || error === "stale" || (token && !advice)) return;
     if (draft.mapUrl.trim() && !isTrustedGoogleMapsUrl(draft.mapUrl.trim())) { setError("map"); return; }
     attempt.current ??= calendarImportPayload(preview, draft);
     searchGeneration.current += 1;
@@ -145,7 +165,9 @@ export function CalendarImportDialog({ tripId, eventId, memberId, members, local
     {searchFailed ? <p className={styles.hint} role="status">{copy.unavailable}</p> : null}
     {suggestion ? <div className={styles.suggestion}><strong>{suggestion.locationName}</strong><p><a href={suggestion.mapUrl!} target="_blank" rel="noreferrer">{copy.map}</a></p><ul>{suggestion.sources.filter((source) => /^https:\/\//u.test(source.url)).map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>)}</ul><button type="button" className="mini-button" disabled={busy} onClick={() => setDraft((old) => ({ ...old, locationName: suggestion.locationName!, mapUrl: suggestion.mapUrl!, aiReceiptToken: suggestion.aiReceiptToken! }))}>{copy.use}</button></div> : null}
   </details>;
-  return <CalendarImportForm preview={preview} draft={draft} members={members} memberId={memberId} locale={locale} timeZone={timeZone}
+  return <>{token && <><p className={styles.hint}>{workspaceGoogleMessages(locale).notice}</p>
+    <CalendarAdvicePanel locale={locale} advice={advice}/></>}
+    <CalendarImportForm checking={Boolean(token && !advice)} preview={preview} draft={draft} members={members} memberId={memberId} locale={locale} timeZone={timeZone}
     busy={busy} locked={locked} error={errorMessage} change={(value) => { if (!saveInFlight.current && !locked) setDraft(value); }} submit={submit}
-    close={() => { if (!saveInFlight.current) close(); }} search={search} refreshPreview={error === "stale" ? () => void refreshPreview() : undefined} />;
+    close={() => { if (!saveInFlight.current) close(); }} search={search} refreshPreview={error === "stale" ? () => void refreshPreview() : undefined} /></>;
 }

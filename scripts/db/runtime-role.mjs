@@ -32,6 +32,10 @@ export function grantStatements(client, roleName, database) {
        END LOOP;
      END $grant$`,
     `REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.app_schema_migrations FROM ${role}`,
+    // The web role may lock a matching enrollment for a transaction (Postgres
+    // requires UPDATE on any one column), but cannot enroll, enable or rebind.
+    `REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.workspace_pilots FROM ${role}`,
+    `GRANT UPDATE (created_at) ON public.workspace_pilots TO ${role}`,
     `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${role}`,
     // Every application function except those reserved for administrator jobs: the guest purge
     // suspends triggers and deletes for good, so only the guest-purge job (as administrator) runs it.

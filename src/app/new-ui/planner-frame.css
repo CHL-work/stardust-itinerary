@@ -1,0 +1,28 @@
+:root[data-ui="new"] .planner-page { min-height: 100dvh; background: var(--page); color: var(--ink); }
+:root[data-ui="new"] .planner-top {
+  display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--line);
+  padding: max(12px,env(safe-area-inset-top)) max(74px,calc((100% - 1120px)/2)) 12px max(20px,calc((100% - 1120px)/2));
+  background: var(--panel); min-height:68px;
+}
+:root[data-ui="new"] .planner-brand { display:flex; align-items:center; gap:10px; min-width:0; margin-right:auto; }
+:root[data-ui="new"] .planner-brand strong { font-size:17px; letter-spacing:-.4px; }
+:root[data-ui="new"] .planner-brand img { border-radius:12px; }
+:root[data-ui="new"] .planner-top .ghost-button { gap:8px; }
+:root[data-ui="new"] .planner-page[aria-busy=true] .planner-top { border-color:var(--violet); }
+:root[data-ui="new"] .planner-signin {
+  max-width:420px; margin:12vh auto; padding:28px; display:grid; gap:16px; background:var(--panel);
+  border:1px solid var(--line); border-radius:24px; text-align:center;
+}
+:root[data-ui="new"] .planner-signin :is(a,h1) { white-space:normal; height:auto; padding:12px; }
+:root[data-ui="new"] .planner-return {
+  display:inline-flex; align-items:center; gap:8px; font-weight:700; min-height:44px; color:var(--violet-strong);
+  text-decoration:none; margin-bottom:4px;
+}
+@media (max-width:740px) {
+  :root[data-ui="new"] .planner-top { gap:6px; padding-inline:14px 62px; }
+  :root[data-ui="new"] .planner-top :is(.planner-brand strong,.ghost-button span) { display:none; }
+  :root[data-ui="new"] .planner-top .ghost-button { padding:0; min-width:44px; }
+}
+@media (max-width:360px) {
+  :root[data-ui="new"] .planner-brand img { display:none; }
+}

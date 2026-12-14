@@ -8,6 +8,7 @@ import { lockCurrentTripActor, requireAnotherBoundOwner, type TripActor } from "
 import { aiKeyProviderOrder, ownKeyModel } from "@/lib/ai/own-key-model";
 import { isGuestSession } from "@/lib/auth/guest-identity";
 import { freeModelLabel, freeAiSettings } from "@/lib/ai/free-model";
+import { freeUsage } from "@/lib/ai/free-usage";
 import { revokeAiKeyGrants } from "@/lib/app/ai-key-grants";
 import {
   DEFAULT_OWNER_MODEL,
@@ -4270,17 +4271,7 @@ async function freeAiPolicy(
   // Account-scoped usage across trips and one global lock shared with the upstream-attempt cap.
   // Keep the historical lock name so old and new instances serialize during a rolling release.
   if (options.serializeMemberQuota) await client.query("SELECT pg_advisory_xact_lock(hashtextextended('stardust-guest-free-ai', 0))");
-  const usage = await client.query<{ mine: number; hour: number; day: number }>(
-    `SELECT count(*) FILTER (WHERE actor_user_id = $1
-              AND created_at >= date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')::int AS mine,
-            count(*) FILTER (WHERE created_at >= CURRENT_TIMESTAMP - interval '1 hour')::int AS hour,
-            count(*) FILTER (WHERE created_at >= date_trunc('day', CURRENT_TIMESTAMP AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')::int AS day
-       FROM ai_requests request
-      WHERE request.credential_source = 'free' AND request.status <> 'rejected'
-        AND request.created_at >= CURRENT_TIMESTAMP - interval '1 day'`,
-    [session.userId],
-  );
-  const used = usage.rows[0] ?? { mine: 0, hour: 0, day: 0 };
+  const used = await freeUsage(client, session.userId);
   if (used.mine >= free.perUserDaily) {
     throw new AiPolicyDeniedError(
       `You have used today's ${free.perUserDaily} free AI requests. Try tomorrow, or choose your own key in AI → API keys.`,

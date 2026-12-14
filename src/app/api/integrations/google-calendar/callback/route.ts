@@ -8,6 +8,7 @@ import { storeCalendarConnection } from "@/lib/calendar/repository";
 import { getPool } from "@/lib/db/pool";
 import { readAccountLocale } from "@/lib/auth/locale-preference";
 import { localeCookieName, preferredLocale } from "@/lib/locale-preference";
+import { finishWorkspaceCalendar } from "@/lib/workspace/calendar-connection";
 
 function clearCalendarCookies(response: NextResponse, secure: boolean): void {
   for (const name of Object.values(calendarCookieNames)) {
@@ -17,6 +18,9 @@ function clearCalendarCookies(response: NextResponse, secure: boolean): void {
 
 export async function GET(request: NextRequest) {
   const config = getAuthConfig();
+  if (new URL(request.url).searchParams.get("state")?.startsWith("workspace.")) {
+    return finishWorkspaceCalendar(request, config);
+  }
   const rememberedLocale = request.cookies.get(localeCookieName)?.value;
   let locale = preferredLocale(null, rememberedLocale);
   const state = request.cookies.get(calendarCookieNames.state)?.value;

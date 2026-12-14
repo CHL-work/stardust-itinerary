@@ -99,7 +99,16 @@ const pendingEvents = `pending AS (
      OR (patch->>'visibility'='private' AND (creator=$2 OR (patch->'viewerMemberIds') ? $2::uuid::text))
 )`;
 
-export const visibleEvents = `WITH ${pendingEvents}, events AS (
+// Personal calendars can touch many large trips. Narrow canonical rows by
+// instant before constructing snapshots, preserving long stays, undated items
+// and proposals that move a visit into the window from a different day.
+function visibleEventRows(calendarWindow: boolean) {
+  const window = calendarWindow ? `AND (i.starts_at IS NULL OR (
+    i.starts_at < (($5::date + 3)::timestamp AT TIME ZONE 'UTC')
+    AND coalesce(i.ends_at, i.starts_at) >= (($4::date - 2)::timestamp AT TIME ZONE 'UTC')
+  ))` : "";
+  // Do not let the planner rebuild every snapshot once per candidate day.
+  return `WITH ${pendingEvents}, events AS ${calendarWindow ? "MATERIALIZED" : ""} (
   SELECT i.id, i.current_revision AS revision, NULL::uuid AS target, NULL::text AS operation,
          i.created_by_member_id AS creator,
          jsonb_build_object(
@@ -113,10 +122,15 @@ export const visibleEvents = `WITH ${pendingEvents}, events AS (
            'destinationLocationName',i.destination_location_name,'flight',i.flight,'timeZones',i.time_zones,
            'mapUrl',i.map_url,'departureMapUrl',i.departure_map_url,'destinationMapUrl',i.destination_map_url) AS patch
     FROM itinerary_items i
-   WHERE i.trip_id=$1 AND i.removed_at IS NULL AND app_member_can_view_itinerary_item(i.trip_id,i.id,$2)
+   WHERE i.trip_id=$1 AND i.removed_at IS NULL ${window}
+     AND app_member_can_view_itinerary_item(i.trip_id,i.id,$2)
    UNION ALL
   SELECT id,proposal_revision,entity_id,operation,creator,patch FROM visible_pending
 )`;
+}
+
+export const visibleEvents = visibleEventRows(false);
+export const visibleAgendaEvents = visibleEventRows(true);
 
 // Keep the same revision, qualification policy and freshness fences as Today.
 const eventQuery = `${visibleEvents}, slice AS (

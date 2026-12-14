@@ -15,6 +15,8 @@ describe("the least-privilege runtime role", () => {
     expect(statements).toMatch(/NOT \(p\.proname = ANY \('\{app_purge_expired_guest\}'::text\[\]\)\)/u);
     expect(statements).toMatch(/REVOKE ALL ON FUNCTION %s FROM %I/u);
     expect(statements).toContain("REVOKE CREATE ON SCHEMA public FROM PUBLIC");
+    expect(statements).toContain("REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.workspace_pilots");
+    expect(statements).toContain("GRANT UPDATE (created_at) ON public.workspace_pilots");
   });
 
   it("is a separate, unprivileged-looking name and password only when the URLs use different users", () => {

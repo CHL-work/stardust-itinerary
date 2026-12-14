@@ -1,0 +1,45 @@
+/* Calendar imports use the same native sheet and typography as manual plans. */
+:root[data-ui="new"] .wp-google-button {
+  min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+:root[data-ui="new"] .wp-google {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px; overflow-wrap:anywhere;
+}
+:root[data-ui="new"] .wp-google label {
+  display:grid; gap:6px; font-weight:650;
+}
+:root[data-ui="new"] .wp-google summary {
+  cursor:pointer; color:var(--muted); font-size:var(--text-sm); padding-block:10px;
+}
+:root[data-ui="new"] .wp-google details button { min-height:44px; margin-top:8px; }
+:root[data-ui="new"] .wp-google input {
+  width:100%; min-width:0; min-height:44px; font-size:1rem; border-radius:var(--radius-sm);
+  background:var(--field); border:1px solid var(--line-strong); padding:8px;
+}
+:root[data-ui="new"] .wp-google :is(small,p), :root[data-ui="new"] .wp-google-advice small {
+  color:var(--muted); margin:0; font-size:var(--text-sm); line-height:1.48;
+}
+:root[data-ui="new"] .wp-google .wp-google-row {
+  display:flex; justify-content:space-between; align-items:center; padding:14px; gap:8px; color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--radius-md); text-align:left; background:var(--panel); cursor:pointer;
+}
+:root[data-ui="new"] .wp-google .wp-google-row:hover {
+  background:var(--violet-soft); border-color:var(--violet);
+}
+:root[data-ui="new"] .wp-google-item {
+  display:grid; gap:5px; min-width:0; line-height:1.35; overflow-wrap:anywhere; font-size:var(--text-md);
+}
+:root[data-ui="new"] .wp-google-item > span {
+  color:var(--violet-strong); font-weight:700; font-size:var(--text-sm); font-variant-numeric:tabular-nums;
+}
+:root[data-ui="new"] .wp-google-advice, :root[data-ui="new"] .wp-google .wp-google-success {
+  display:flex; gap:9px; align-items:flex-start; background:var(--violet-soft); border-radius:var(--radius-md);
+  padding:12px; color:var(--ink); font-size:var(--text-sm); line-height:1.5; overflow-wrap:anywhere;
+}
+:root[data-ui="new"] .wp-google-advice.has-warning { background:color-mix(in srgb,var(--gold-fill) 22%,var(--panel)); }
+:root[data-ui="new"] .wp-google-advice p { margin:8px 0 0; }
+:root[data-ui="new"] .wp-google-advice svg, :root[data-ui="new"] .wp-google svg { flex:none; margin-top:1px; }
+:root[data-ui="new"] .wp-google-actions {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px; justify-content:space-between;
+}
+:root[data-ui="new"] .wp-google-actions :is(button,a) { min-height:44px; flex:1 0 9rem; white-space:normal; justify-content:center; text-align:center; }

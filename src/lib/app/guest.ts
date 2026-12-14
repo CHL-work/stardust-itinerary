@@ -114,7 +114,8 @@ export async function createGuestSession(
     const rawToken = createOpaqueToken();
     const issued = await client.query<{ expires_at: Date }>(
       `INSERT INTO auth_account_sessions (id,user_id,issuer,subject,token_hash,expires_at)
-       VALUES ($1,$2,$3,$4,$5,LEAST(CURRENT_TIMESTAMP + interval '15 minutes',$6)) RETURNING expires_at`,
+       VALUES ($1,$2,$3,$4,$5,LEAST(CURRENT_TIMESTAMP + CASE WHEN to_regclass('public.workspace_pilots') IS NULL
+          THEN interval '15 minutes' ELSE interval '24 hours' END,$6)) RETURNING expires_at`,
       [randomUUID(),userId,GUEST_ISSUER,subject,hashOpaqueToken(config.authSecret,"account-onboarding",rawToken),expiresAt],
     );
     return { grant: { rawToken, expiresAt: issued.rows[0].expires_at }, userId };

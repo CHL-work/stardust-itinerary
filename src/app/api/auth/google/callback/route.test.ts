@@ -111,7 +111,7 @@ describe("GET /api/auth/google/callback invitation cleanup", () => {
     mocks.signInExistingIdentity.mockRejectedValue(new SessionUnavailableError("No eligible membership"));
     mocks.issueAccountOnboarding.mockResolvedValue({rawToken:"synthetic-onboarding",expiresAt:new Date("2030-01-01")});
     const response = await GET(callbackRequest({[authCookieNames.oauthState]:"state",[authCookieNames.oauthNonce]:"nonce",[authCookieNames.oauthVerifier]:"verifier"}));
-    expect(response.headers.get("location")).toBe(`${config.appBaseUrl.origin}/trips/new`);
+    expect(response.headers.get("location")).toBe(`${config.appBaseUrl.origin}/`);
     expect(response.headers.get("set-cookie")).toContain("stardust.account-onboarding=synthetic-onboarding");
     expect(mocks.issueAccountOnboarding).toHaveBeenCalledOnce();
     expect(mocks.consumeClaim).not.toHaveBeenCalled();
@@ -267,7 +267,7 @@ describe("GET /api/auth/google/callback invitation cleanup", () => {
       [authCookieNames.joinIntent]: "join-token",
     }));
     expect(joined.status).toBe(307);
-    expect(joined.headers.get("location")).toBe(`${config.appBaseUrl.origin}/`);
+    expect(joined.headers.get("location")).toBe(`${config.appBaseUrl.origin}/?trip=1`);
     expectIntentCookiesCleared(joined);
     expect(joined.headers.get("set-cookie")).toContain(
       `${authCookieNames.session}=joined-session-token`,

@@ -4,6 +4,7 @@ Job files for work in this repository, following the [job system](../JOB_SYSTEM.
 
 | Job | Title | Status |
 | --- | --- | --- |
+| [JOB-106](JOB-106-workspace.md) | Personal planner and Calendar review | review |
 | [JOB-105](JOB-105-mcp.md) | Personal AI apps via MCP | review |
 | [JOB-104](JOB-104-model-maintenance.md) | Private daily model maintenance | review |
 | [JOB-103](JOB-103-session-ai-preferences.md) | Two-week sessions and remembered AI choices | done |

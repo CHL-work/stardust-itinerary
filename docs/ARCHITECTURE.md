@@ -1,5 +1,7 @@
 # Architecture
 
+The opt-in [account planner](WORKSPACE.md) has its own event store. A bounded read combines authorized trip data with owned or shared events. Trip switching replaces the session and mounts a fresh trip-scoped view, not a new document.
+
 Current application architecture. Hosting options are described separately: [self-hosting](SELF_HOSTING.md) with Docker Compose and [deployment](DEPLOYMENT.md) of the public instance.
 
 ## At a glance

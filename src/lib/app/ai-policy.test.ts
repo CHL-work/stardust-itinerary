@@ -33,6 +33,7 @@ function policyClient(usedToday: number, ownerDefaultModel = "claude-haiku-5-5",
       const [sql] = args;
       const statement = String(sql);
       if (statement.includes("pg_advisory_xact_lock")) return { rows: [{}] };
+      if (statement.includes("to_regclass('public.workspace_calendar_reviews')")) return { rows: [{ready: true}] };
       if (statement.includes("to_regclass('public.user_ai_credentials')")) return { rows: [{ present: true }] };
       if (statement.includes("to_regclass('public.trip_ai_key_grants')")) return { rows: [{ present: true }] };
       // A usable grant joins the sponsor's keys, so a grant whose sponsor holds none returns no row.

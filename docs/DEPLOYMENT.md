@@ -4,6 +4,12 @@ How the public instance runs, and how to run your own the same way. For a single
 
 The web service also serves [remote MCP](MCP.md). Keep the canonical origin, OAuth discovery paths and authorization headers intact at the proxy. No new infrastructure or AI credentials required.
 
+### Personal planner pilot
+
+Apply migrations 0077–0079 before enrolling anyone. No new environment variables. Using an administrator connection, verify exactly one active, non-guest account with the requested verified Google address in `oidc_identities` joined to `app_users`. Check current enrollment before copying that exact `(user_id,issuer,subject)` into `workspace_pilots`. Never grant by email pattern, trip role or public config. Verify both the total enabled count and the match to the approved identity. The web role cannot enroll anyone.
+
+Disable the exact enrollment with `enabled=false` to stop access, including invitations from that organizer. Preserve history and migration receipts; ship any compatibility fix forward. Duplicate review follows the daily registry's Sol, Sonnet and Neon tier changes. [User contract](WORKSPACE.md).
+
 ## What runs where
 
 ```mermaid

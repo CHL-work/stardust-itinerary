@@ -46,6 +46,14 @@ const SUMS = `count(*)::integer AS requests,
  * Destination lookups have no trip, so they come from `account_ai_lookups`.
  */
 export async function readAiUsageRows(client: Pick<PoolClient, "query">, userId: string, since: Date): Promise<UsageRow[]> {
+  const workspace = (await client.query("SELECT to_regclass('public.workspace_calendar_reviews') IS NOT NULL AS ready")).rows[0]?.ready;
+  const calendarReviews = workspace ? `UNION ALL
+     SELECT (r.created_at AT TIME ZONE 'UTC')::date::text, 'calendar_duplicates',
+            COALESCE(r.effective_model, r.model), r.provider,
+            CASE WHEN r.credential_source = 'own' THEN 'mine' ELSE 'free' END,
+            ${SUMS}, '0'
+       FROM workspace_calendar_reviews r WHERE r.user_id = $1 AND r.created_at >= $2
+      GROUP BY 1, 2, 3, 4, 5` : "";
   const result = await client.query<UsageRow>(
     `SELECT (r.created_at AT TIME ZONE 'UTC')::date::text AS day, r.feature,
             COALESCE(r.effective_model, r.requested_model) AS model, r.provider,
@@ -79,7 +87,8 @@ export async function readAiUsageRows(client: Pick<PoolClient, "query">, userId:
             COALESCE(sum(l.cached_input_tokens), 0)::text, '0'
        FROM account_ai_lookups l
       WHERE l.user_id = $1 AND l.created_at >= $2
-      GROUP BY 1, 2, 3, 4, 5`,
+      GROUP BY 1, 2, 3, 4, 5
+      ${calendarReviews}`,
     [userId, since],
   );
   return result.rows;

@@ -1,5 +1,7 @@
 # Self-hosting with Docker Compose
 
+The [personal planner pilot](DEPLOYMENT.md#personal-planner-pilot) is off by default. No new secrets or extra Google redirect URI are needed.
+
 Runs everything on one machine: PostgreSQL 17, the web app and a scheduler for background checks. You need:
 - Docker with Compose v2;
 - a Google account for the sign-in client;

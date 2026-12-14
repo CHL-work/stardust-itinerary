@@ -45,6 +45,7 @@ export function clearSessionCookie(response: NextResponse, config: AuthConfig): 
 
 export function clearOAuthCookies(response: NextResponse, config: AuthConfig): void {
   for (const name of [
+    "stardust.open-workspace",
     authCookieNames.oauthState,
     authCookieNames.oauthNonce,
     authCookieNames.oauthVerifier,

@@ -38,7 +38,7 @@ describe("separate account onboarding scope",() => {
     expect(grant.rawToken).toMatch(/^[A-Za-z0-9_-]{43}$/u);
     const sql=db.query.mock.calls.map(([value])=>value).join("\n");
     expect(sql).toContain("pg_advisory_xact_lock");
-    expect(sql).toContain("interval '15 minutes'");
+    expect(sql).toContain("interval '24 hours'");
     expect(sql).not.toContain("INSERT INTO trips");
     expect(sql).not.toContain("INSERT INTO auth_sessions (");
     expect(JSON.stringify(db.query.mock.calls)).not.toContain(grant.rawToken);

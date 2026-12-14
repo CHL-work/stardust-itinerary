@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
         if (!publicSignupEnabled() || !(error instanceof SessionUnavailableError || error instanceof MembershipDisabledError)) throw error;
         const accountGrant = await issueAccountOnboarding(pool,config,identity);
         const locale = await readGoogleSignInLocale(pool, identity);
-        const response = NextResponse.redirect(new URL("/trips/new",config.appBaseUrl));
+        const response = NextResponse.redirect(new URL(request.cookies.has("stardust.open-workspace") ? "/workspace" : "/",config.appBaseUrl));
         setLocaleCookie(response, locale, config.appBaseUrl.protocol === "https:");
         clearOAuthCookies(response,config);
         response.cookies.delete(authCookieNames.claimIntent);
@@ -92,7 +92,9 @@ export async function GET(request: NextRequest) {
       }
     }
     const resume = !claimToken && !joinToken && request.cookies.has(consentCookie);
-    const response = NextResponse.redirect(new URL(resume ? "/oauth/consent" : "/", config.appBaseUrl));
+    const target = resume ? "/oauth/consent" : claimToken || joinToken ? "/?trip=1"
+      : request.cookies.has("stardust.open-workspace") ? "/workspace" : "/";
+    const response = NextResponse.redirect(new URL(target, config.appBaseUrl));
     setLocaleCookie(response, await readGoogleSignInLocale(pool, identity), config.appBaseUrl.protocol === "https:");
     clearOAuthCookies(response, config);
     response.cookies.delete(authCookieNames.claimIntent);

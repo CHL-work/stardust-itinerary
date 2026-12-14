@@ -1,5 +1,7 @@
 # Personal Google Calendar imports
 
+For the [personal planner](WORKSPACE.md#import), explicit primary-calendar import is separate from trip import. Pilot reviews compare visible nearby candidates and offer suggestions, never automatic merges. Non-pilot trips keep the existing flow below.
+
 Members can explicitly add events from their personal Google Calendar to a trip. This does not make Calendar public or turn the app into an automatic two-way sync service.
 
 ## Member workflow

@@ -1,5 +1,7 @@
 # AI Harness and Agent Boundaries
 
+[Planner duplicate review](WORKSPACE.md#import) is separate from chat. It has no tools, write path or chat history; paid comparisons use the importer’s own eligible key, free comparisons only numeric and boolean features.
+
 Current implementation reference. [Architecture](ARCHITECTURE.md#ai-transport-boundary) owns timing/topology; linked topic documents hold detailed contracts. Evaluation results are not provider availability claims. Funding selects an own, shared or operator API key, or a separate keyless free context.
 
 ## 1. Separate planning, provider and development trust domains

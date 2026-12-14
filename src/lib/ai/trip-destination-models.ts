@@ -46,7 +46,7 @@ function count(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-async function lookupWithClaude(model: SelectableOwnerModel, prompt: string, destination: string, signal?: AbortSignal) {
+export async function toolFreeClaude(model: SelectableOwnerModel, prompt: string, schema: Record<string, unknown>, signal?: AbortSignal) {
   const workDirectory = await mkdtemp(join(tmpdir(), "stardust-destination-"));
   const controller = new AbortController();
   const onAbort = () => controller.abort();
@@ -68,7 +68,7 @@ async function lookupWithClaude(model: SelectableOwnerModel, prompt: string, des
         hooks: { PreToolUse: [{ hooks: [gate], timeout: 5 }] },
         mcpServers: {}, strictMcpConfig: true, settingSources: [], persistSession: false,
         stderr: () => {}, permissionMode: "dontAsk", maxTurns: 2,
-        outputFormat: { type: "json_schema", schema: outputSchema },
+        outputFormat: { type: "json_schema", schema },
       },
     });
     await consumeClaudeQuery(conversation, controller.signal, (message) => {
@@ -94,7 +94,7 @@ async function lookupWithClaude(model: SelectableOwnerModel, prompt: string, des
   if (!finished) throw new TripDestinationProviderError("INVALID_OUTPUT");
   const structured = (finished as { structured_output?: unknown }).structured_output;
   return {
-    defaults: validated(structured === undefined ? finished.result : JSON.stringify(structured), destination),
+    text: structured === undefined ? finished.result : JSON.stringify(structured),
     usage: { inputTokens: count(finished.usage.input_tokens), outputTokens: count(finished.usage.output_tokens),
       cachedInputTokens: count(finished.usage.cache_read_input_tokens) },
   };
@@ -129,6 +129,6 @@ export async function lookupTripDestinationWith(
       usage: { inputTokens: result.inputTokens, outputTokens: result.outputTokens, cachedInputTokens: result.cachedInputTokens },
       effectiveModel: choice.model, latencyMs: Date.now() - started };
   }
-  const claude = await lookupWithClaude(choice.model, prompt, input.destination, input.signal);
-  return { ...claude, effectiveModel: choice.model, latencyMs: Date.now() - started };
+  const claude = await toolFreeClaude(choice.model, prompt, outputSchema, input.signal);
+  return { defaults: validated(claude.text, input.destination), usage: claude.usage, effectiveModel: choice.model, latencyMs: Date.now() - started };
 }

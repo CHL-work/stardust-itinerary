@@ -15,6 +15,9 @@ import "./new-ui/shell.css";
 import "./new-ui/today.css";
 import "./new-ui/expenses.css";
 import "./new-ui/ai-settings.css";
+import "./new-ui/workspace.css";
+import "./new-ui/planner-frame.css";
+import "./new-ui/workspace-google.css";
 
 export const metadata: Metadata = {
   title: {
