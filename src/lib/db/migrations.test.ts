@@ -78,6 +78,8 @@ describe("database migration contracts", () => {
       "0071_gpt_6_2.sql",
       "0072_ai_model_preferences.sql",
       "0073_current_gemini_models.sql",
+      "0074_model_successor.sql",
+      "0075_model_successor.sql",
     ]);
 
     const sql = await Promise.all(

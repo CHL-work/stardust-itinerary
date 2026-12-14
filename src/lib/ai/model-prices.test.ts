@@ -19,7 +19,7 @@ describe("published model prices (JOB-093)", () => {
   });
 
   it("uses GPT-6.2 Astra's published prices, including cached input and search", () => {
-    expect(modelPrices["gpt-6.2-astra"].windows).toEqual([{ input: 8, cachedInput: 0.4, output: 40 }]);
+    expect(retiredModelPrices["gpt-6.2-astra"].windows).toEqual([{ input: 8, cachedInput: 0.4, output: 40 }]);
     const cost = estimateRequestUsd({ model: "gpt-6.2-astra", at: "2026-11-18", inputTokens: 100_000, outputTokens: 10_000, cachedInputTokens: 40_000, webSearches: 2 });
     expect(cost).toBeCloseTo(60_000 * 8 / 1e6 + 40_000 * 0.4 / 1e6 + 10_000 * 40 / 1e6 + 0.02, 9);
   });

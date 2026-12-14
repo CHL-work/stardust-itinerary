@@ -65,7 +65,7 @@ function policyClient(usedToday: number, ownerDefaultModel = "claude-haiku-5-5",
 describe("AI policy quota serialization", () => {
   it.each([
     ["gpt-6.1-sol", "gpt-6.2-sol"],
-    ["gpt-6-astra", "gpt-6.2-astra"],
+    ["gpt-6-astra", "gpt-6.3-astra"],
     ["gpt-6.1-terra", "gpt-6.2-sol"],
     ["gpt-6-luna", "gpt-6.2-sol"],
     ["unregistered-model", "gpt-6.2-sol"],
@@ -124,29 +124,29 @@ describe("AI policy quota serialization", () => {
     const ownerPolicy = await getAiPolicy(
       ownerClient as unknown as Pool,
       ownerSession,
-      "gpt-6.2-astra",
+      "gpt-6.3-astra",
     );
     await expect(getAiPolicy(
       policyClient(3) as unknown as Pool,
       memberSession,
-      "gpt-6.2-astra",
-    )).rejects.toMatchObject({ reasonCode: "ai_key_required", model: "gpt-6.2-astra" });
+      "gpt-6.3-astra",
+    )).rejects.toMatchObject({ reasonCode: "ai_key_required", model: "gpt-6.3-astra" });
 
-    expect(ownerPolicy).toMatchObject({ model: "gpt-6.2-astra", limit: null });
+    expect(ownerPolicy).toMatchObject({ model: "gpt-6.3-astra", limit: null });
   });
 
   it("uses a persisted Astra owner default without changing the member model", async () => {
     const ownerSession = { ...memberSession, role: "owner" as const };
     const ownerPolicy = await getAiPolicy(
-      policyClient(4, "gpt-6.2-astra") as unknown as Pool,
+      policyClient(4, "gpt-6.3-astra") as unknown as Pool,
       ownerSession,
     );
     const memberPolicy = await getAiPolicy(
-      policyClient(4, "gpt-6.2-astra") as unknown as Pool,
+      policyClient(4, "gpt-6.3-astra") as unknown as Pool,
       memberSession,
     );
 
-    expect(ownerPolicy).toMatchObject({ model: "gpt-6.2-astra", usedToday: 4, limit: null });
+    expect(ownerPolicy).toMatchObject({ model: "gpt-6.3-astra", usedToday: 4, limit: null });
     expect(memberPolicy).toMatchObject({ model: "gpt-6.2-sol", usedToday: 4, limit: 20 });
   });
 
@@ -157,7 +157,7 @@ describe("AI policy quota serialization", () => {
       client as unknown as Pool,
       memberSession,
       memberSession.tripId,
-      { ownerDefaultModel: "gpt-6.2-astra" },
+      { ownerDefaultModel: "gpt-6.3-astra" },
     )).rejects.toThrow("Only the owner can change AI settings.");
 
     expect(client.query).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe("AI policy with the requester's own keys", () => {
 
   it("rejects an explicit model whose provider the member holds no key for instead of substituting one", async () => {
     await expect(getAiPolicy(policyClient(3, "claude-haiku-5-5", { ownProviders: ["anthropic"] }) as unknown as Pool,
-      memberSession, "gpt-6.2-astra")).rejects.toMatchObject({ reasonCode: "ai_key_required", model: "gpt-6.2-astra" });
+      memberSession, "gpt-6.3-astra")).rejects.toMatchObject({ reasonCode: "ai_key_required", model: "gpt-6.3-astra" });
   });
 
   it("lets a key holder plan in an unsponsored trip and asks everyone else for a key", async () => {
@@ -266,7 +266,7 @@ describe("free AI funding for every account (JOB-086)", () => {
 
   it.each(["owner", "editor", "viewer"] as const)("lets a signed-in %s explicitly choose free even with paid keys", async (role) => {
     enableFree();
-    const client = policyClient(25, "gpt-6.2-astra", { ownProviders: ["openai"], sharedProviders: ["anthropic"], sponsored: true });
+    const client = policyClient(25, "gpt-6.3-astra", { ownProviders: ["openai"], sharedProviders: ["anthropic"], sponsored: true });
     const result = await getAiPolicy(client as unknown as Pool, { ...memberSession, role }, GUEST_FREE_MODEL,
       { serializeMemberQuota: true });
     expect(result).toEqual({ enabled: true, model: GUEST_FREE_MODEL, credentialSource: "free", usedToday: 0, limit: 10 });

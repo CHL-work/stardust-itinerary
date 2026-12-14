@@ -105,7 +105,7 @@ describe("POST /api/trips/[tripId]/ai", () => {
   it("accepts the exact Astra model id for an owner request", async () => {
     const response = await POST(request({
       prompt: "Review the dinner plan.",
-      model: "gpt-6.2-astra",
+      model: "gpt-6.3-astra",
       locale: "en",
     }), { params: Promise.resolve({ tripId }) });
 
@@ -114,7 +114,7 @@ describe("POST /api/trips/[tripId]/ai", () => {
       { synthetic: true },
       session,
       "Review the dinner plan.",
-      "gpt-6.2-astra",
+      "gpt-6.3-astra",
       "en",
       undefined,
       null,

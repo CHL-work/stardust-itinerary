@@ -16,9 +16,9 @@ import { aiRequestSchema, aiSettingsSchema } from "@/lib/app/validation";
 
 describe("owner AI model registry", () => {
   it("offers GPT-6.2 Astra through the OpenAI Codex transport at a supported effort", () => {
-    expect(ownerModels).toContain("gpt-6.2-astra");
-    expect(ownerModels.filter((model) => model === "gpt-6.2-astra")).toHaveLength(1);
-    expect(ownerModelRegistry["gpt-6.2-astra"]).toEqual({
+    expect(ownerModels).toContain("gpt-6.3-astra");
+    expect(ownerModels.filter((model) => model === "gpt-6.3-astra")).toHaveLength(1);
+    expect(ownerModelRegistry["gpt-6.3-astra"]).toEqual({
       provider: "openai",
       transport: "codex_sdk",
       authenticationMode: "api_key",
@@ -35,11 +35,11 @@ describe("owner AI model registry", () => {
 
   it("preserves every existing model's reasoning effort", () => {
     expect(ownerModelRegistry["gpt-6.2-sol"].reasoningEffort).toBe("low");
-    expect(ownerModelRegistry["gpt-6.2-astra"].reasoningEffort).toBe("medium");
+    expect(ownerModelRegistry["gpt-6.3-astra"].reasoningEffort).toBe("medium");
     expect(ownerModelRegistry["claude-haiku-5-5"].effort).toBe("low");
     expect(ownerModelRegistry["claude-sonnet-5-5"].effort).toBe("low");
     expect(ownerModelRegistry["claude-opus-5-5"].effort).toBe("low");
-    expect(ownerModelRegistry["claude-fable-5-1"].effort).toBe("low");
+    expect(ownerModelRegistry["claude-fable-5-2"].effort).toBe("low");
   });
 
   it("offers free AI per request, never as the trip's keyed default (JOB-086)", () => {
@@ -52,8 +52,8 @@ describe("owner AI model registry", () => {
 
   it("offers only current GPT and Gemini tiers, preserving Claude and the latest Lite", () => {
     expect([...selectableOwnerModels]).toEqual([
-      "gpt-6.2-sol", "gpt-6.2-astra",
-      "claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1",
+      "gpt-6.2-sol", "gpt-6.3-astra",
+      "claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2",
       "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen", "gemini-3.5-flash-lite",
     ]);
     for (const retired of [
@@ -66,11 +66,11 @@ describe("owner AI model registry", () => {
   });
 
   it("accepts the exact current Astra id and refuses guessed variants", () => {
-    expect(aiRequestSchema.parse({ prompt: "Plan dinner", model: "gpt-6.2-astra" }).model)
-      .toBe("gpt-6.2-astra");
-    expect(aiSettingsSchema.parse({ ownerDefaultModel: "gpt-6.2-astra" }).ownerDefaultModel)
-      .toBe("gpt-6.2-astra");
-    expect(aiRequestSchema.safeParse({ prompt: "Plan dinner", model: "gpt-6.2-astra-latest" }).success)
+    expect(aiRequestSchema.parse({ prompt: "Plan dinner", model: "gpt-6.3-astra" }).model)
+      .toBe("gpt-6.3-astra");
+    expect(aiSettingsSchema.parse({ ownerDefaultModel: "gpt-6.3-astra" }).ownerDefaultModel)
+      .toBe("gpt-6.3-astra");
+    expect(aiRequestSchema.safeParse({ prompt: "Plan dinner", model: "gpt-6.3-astra-latest" }).success)
       .toBe(false);
     expect(aiSettingsSchema.safeParse({ ownerDefaultModel: "GPT-6.2 Astra" }).success)
       .toBe(false);

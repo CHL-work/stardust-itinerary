@@ -4,6 +4,13 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Model updates · 2026-12-14
+
+- 2026-12-14: [gpt-6.2-astra → gpt-6.3-astra](https://developers.openai.com/api/docs/models.md); [USD per million tokens](https://developers.openai.com/api/docs/pricing.md) input/cache read/output: 8 / 0.4 / 40. Migration `0074_model_successor.sql`.
+- 2026-12-14: [claude-fable-5-1 → claude-fable-5-2](https://platform.claude.com/docs/en/models/overview.md); [USD per million tokens](https://platform.claude.com/docs/en/about-claude/pricing.md) input/cache read/output: 8 / 0.2 / 40. Migration `0075_model_successor.sql`.
+
+Current selections follow the replacement. Routine verification is paused for changed models. Historical prices and requests are preserved.
+
 ### Added
 
 - **Model maintenance (JOB-104):** documented the private daily model refresh and its independent release gates. Updated the public Codex SDK to 0.177.4 and tightened tool isolation. In-app API authentication and billing are unchanged.

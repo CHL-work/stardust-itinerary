@@ -6,7 +6,7 @@ import { estimateLlmCostUsd } from "@/lib/domain/costs";
  * update (Gemini 4); other provider rates retain their dated source checks in docs/SOURCES.md. The AI tab shows estimates;
  * the provider's bill is final. A later window applies from its UTC date onward.
  */
-export const MODEL_PRICES_CHECKED_ON = "2026-11-29";
+export const MODEL_PRICES_CHECKED_ON = "2026-12-14";
 
 type PriceWindow = Readonly<{ from?: string; input: number; cachedInput: number; output: number }>;
 type ModelPrice = Readonly<{ provider: KeyedModelProvider; windows: readonly PriceWindow[] }>;
@@ -14,12 +14,12 @@ type ModelPrice = Readonly<{ provider: KeyedModelProvider; windows: readonly Pri
 export const modelPrices: Readonly<Record<SelectableOwnerModel, ModelPrice>> = {
   // OpenAI's input tiers above 272,000 tokens are not included in this standard-rate estimate.
   "gpt-6.2-sol": { provider: "openai", windows: [{ input: 2, cachedInput: 0.1, output: 10 }] },
-  "gpt-6.2-astra": { provider: "openai", windows: [{ input: 8, cachedInput: 0.4, output: 40 }] },
+  "gpt-6.3-astra": { provider: "openai", windows: [{ input: 8, cachedInput: 0.4, output: 40 }] },
   // Haiku's prompts over 100,000 tokens cost more; the app's prompts stay far below that.
   "claude-haiku-5-5": { provider: "anthropic", windows: [{ input: 0.1, cachedInput: 0.01, output: 0.5 }] },
   "claude-sonnet-5-5": { provider: "anthropic", windows: [{ input: 2, cachedInput: 0.1, output: 10 }] },
   "claude-opus-5-5": { provider: "anthropic", windows: [{ input: 4, cachedInput: 0.2, output: 20 }] },
-  "claude-fable-5-1": { provider: "anthropic", windows: [{ input: 10, cachedInput: 0.25, output: 50 }] },
+  "claude-fable-5-2": { provider: "anthropic", windows: [{ input: 8, cachedInput: 0.2, output: 40 }] },
   "gemini-4-carbon": { provider: "google", windows: [
     { input: 2, cachedInput: 0.1, output: 10 },
     { from: "2026-12-01", input: 4, cachedInput: 0.2, output: 20 },
@@ -31,6 +31,8 @@ export const modelPrices: Readonly<Record<SelectableOwnerModel, ModelPrice>> = {
 
 /** Retired models remain priceable in the usage ledger, never selectable for new provider calls. */
 export const retiredModelPrices = {
+  "claude-fable-5-1": { provider: "anthropic", windows: [{ input: 10, cachedInput: 0.25, output: 50 }] },
+  "gpt-6.2-astra": { provider: "openai", windows: [{ input: 8, cachedInput: 0.4, output: 40 }] },
   "gpt-6.1-sol": { provider: "openai", windows: [{ input: 2, cachedInput: 0.1, output: 10 }] },
   "gpt-6-astra": { provider: "openai", windows: [{ input: 10, cachedInput: 1, output: 50 }] },
   "gpt-6.1-terra": { provider: "openai", windows: [{ input: 1, cachedInput: 0.05, output: 5 }] },

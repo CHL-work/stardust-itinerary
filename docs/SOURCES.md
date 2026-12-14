@@ -1,5 +1,10 @@
 # Research Sources
 
+## Catalog check · 2026-12-14 · gpt-6.3-astra, claude-fable-5-2
+
+- 2026-12-14: [gpt-6.2-astra → gpt-6.3-astra](https://developers.openai.com/api/docs/models.md); [USD per million tokens](https://developers.openai.com/api/docs/pricing.md) input/cache read/output: 8 / 0.4 / 40. Migration `0074_model_successor.sql`.
+- 2026-12-14: [claude-fable-5-1 → claude-fable-5-2](https://platform.claude.com/docs/en/models/overview.md); [USD per million tokens](https://platform.claude.com/docs/en/about-claude/pricing.md) input/cache read/output: 8 / 0.2 / 40. Migration `0075_model_successor.sql`.
+
 This is a **dated evidence bibliography**, not setup instructions or current provider eligibility/pricing. Superseded alternatives (retired preference storage, earlier hosting plans) are not deployed or authorized. Follow [current architecture](ARCHITECTURE.md) and the relevant feature contract; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Recheck volatile primary sources when a new task depends on them; each section records its own check date, and later edits do not re-verify older sections.
 
 ## December 13, 2026 maintenance and tool isolation

@@ -44,12 +44,12 @@ describe("free model choice for every member (JOB-086)", () => {
 
   it("never defaults to shared or operator paid models without the user's own key", () => {
     expect(aiRequestModelChoice(ai, "gpt-6.2-sol", "", catalog)).toEqual({ model: GUEST_FREE_MODEL, freeModel: dots, free: true, unavailable: false });
-    expect(aiRequestModelChoice({ ...ai, canSelectModel: true }, "gpt-6.2-astra", "", catalog).model).toBe(GUEST_FREE_MODEL);
+    expect(aiRequestModelChoice({ ...ai, canSelectModel: true }, "gpt-6.3-astra", "", catalog).model).toBe(GUEST_FREE_MODEL);
     expect(aiRequestModelChoice({ ...ai, ownKeyProviders: ["anthropic"] }, "gpt-6.2-sol", "claude-sonnet-5-5").model).toBe("claude-sonnet-5-5");
     expect(render()).toContain(aiKeysMessages("en").freePrivacy);
     expect(render()).not.toContain('value="gpt-6.2-sol"');
     expect(render()).not.toContain('value="claude-sonnet-5-5"');
-    expect(aiRequestModelChoice(ai, "gpt-6.2-sol", "gpt-6.2-astra", catalog).unavailable).toBe(true);
+    expect(aiRequestModelChoice(ai, "gpt-6.2-sol", "gpt-6.3-astra", catalog).unavailable).toBe(true);
   });
 
   it("sends an explicit free model for the keyless default", () => {
@@ -73,7 +73,7 @@ describe("free model choice for every member (JOB-086)", () => {
 
   it("does not change a selected free model into a paid request when free access disappears", () => {
     const settings = { ...ai, freeAi: null, canSelectModel: true, ownKeyProviders: ["openai"] };
-    expect(aiRequestModelChoice(settings, "gpt-6.2-astra", GUEST_FREE_MODEL))
+    expect(aiRequestModelChoice(settings, "gpt-6.3-astra", GUEST_FREE_MODEL))
       .toEqual({ model: GUEST_FREE_MODEL, freeModel: undefined, free: true, unavailable: true });
     const html = render(settings, { ownKeyChoice: GUEST_FREE_MODEL });
     expect(html).toContain(`<option value="free:${dots}" disabled="" selected="">`);
@@ -117,7 +117,7 @@ describe("free model choice for every member (JOB-086)", () => {
 
   it("scopes free and paid choices to the current trip and member", () => {
     expect(scopedAiModelChoice({ scope: "trip-a:member-a", model: GUEST_FREE_MODEL }, "trip-b:member-a")).toBe("");
-    expect(scopedAiModelChoice({ scope: "trip-a:member-a", model: "gpt-6.2-astra" }, "trip-a:member-b")).toBe("");
+    expect(scopedAiModelChoice({ scope: "trip-a:member-a", model: "gpt-6.3-astra" }, "trip-a:member-b")).toBe("");
     expect(scopedAiModelChoice({ scope: "trip-a:member-a", model: GUEST_FREE_MODEL }, "trip-a:member-a")).toBe(GUEST_FREE_MODEL);
   });
 

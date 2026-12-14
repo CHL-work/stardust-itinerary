@@ -127,7 +127,7 @@ async function captureRequest(model: string, search: boolean): Promise<Capture[]
 
 describe("installed Codex model transport", () => {
   it.each([
-    ["gpt-6.2-sol", true], ["gpt-6.2-astra", false],
+    ["gpt-6.2-sol", true], ["gpt-6.3-astra", false],
   ] as const)("uses known-model metadata and structured output for %s", async (model, search) => {
     const requests = await captureRequest(model, search);
     expect(requests.length).toBeGreaterThan(0);

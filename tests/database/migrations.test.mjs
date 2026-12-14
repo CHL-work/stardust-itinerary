@@ -1,3 +1,4 @@
+import { testModelSuccessors } from "./model-successors.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -6630,7 +6631,7 @@ test(
         reset_audited: true,
       });
 
-      await assert.rejects(getAiPolicy(appPool, memberSession, "gpt-6.2-astra"), { reasonCode: "ai_key_required" });
+      await assert.rejects(getAiPolicy(appPool, memberSession, "gpt-6.3-astra"), { reasonCode: "ai_key_required" });
       const memberPolicy = await getAiPolicy(appPool, memberSession);
       assert.equal(memberPolicy.model, "gpt-6.2-sol");
       assert.equal(memberPolicy.limit, 20);
@@ -7331,6 +7332,7 @@ test(
       await testGpt62Migration(appPool,connectionString);
       await testAiModelPreferences(appPool,connectionString);
       await testCurrentGeminiModels(appPool,connectionString);
+      await testModelSuccessors(appPool,connectionString);
       await testPrivateFeedbackRepository(appPool,connectionString);
       await testPlatformAdmin(appPool,connectionString);
       await testOwnKeyAi(appPool,connectionString);

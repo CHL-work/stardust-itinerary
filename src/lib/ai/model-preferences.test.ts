@@ -5,11 +5,11 @@ import { eligibleRememberedChoice, normalizeChatModelChoice, storedChatModelChoi
 describe("remembered account model choices", () => {
   const free = "free:reflection/beam-free";
   it("normalizes retired models but refuses arbitrary ids and unqualified free choices", () => {
-    expect(normalizeChatModelChoice("gpt-6-astra")).toBe("gpt-6.2-astra");
+    expect(normalizeChatModelChoice("gpt-6-astra")).toBe("gpt-6.3-astra");
     for (const value of ["guest-free", "invented-model", "__proto__", "free:../../private", null, {}, "free:bad provider/model"]) expect(normalizeChatModelChoice(value)).toBeNull();
     expect(normalizeChatModelChoice(free)).toBe(free);
     expect(storedChatModelChoice("guest-free", "reflection/beam-free")).toBe(free);
-    expect(aiModelPreferencesInputSchema.parse({ expectedRevision: 1, modelChoice: "gpt-6-astra" }).modelChoice).toBe("gpt-6.2-astra");
+    expect(aiModelPreferencesInputSchema.parse({ expectedRevision: 1, modelChoice: "gpt-6-astra" }).modelChoice).toBe("gpt-6.3-astra");
   });
   it("requires a changed field and does not accept account identity or routine fields", () => {
     for (const value of [{ expectedRevision: 0 }, { expectedRevision: 0, showFreeModels: true, userId: "other" },
@@ -18,8 +18,8 @@ describe("remembered account model choices", () => {
     }
   });
   it("restores only a model that the current account can fund", () => {
-    expect(eligibleRememberedChoice("gpt-6.2-astra", ["gpt-6.2-astra"], false)).toBe("gpt-6.2-astra");
-    expect(eligibleRememberedChoice("gpt-6.2-astra", ["claude-opus-5-5"], true)).toBe("");
+    expect(eligibleRememberedChoice("gpt-6.3-astra", ["gpt-6.3-astra"], false)).toBe("gpt-6.3-astra");
+    expect(eligibleRememberedChoice("gpt-6.3-astra", ["claude-opus-5-5"], true)).toBe("");
     expect(eligibleRememberedChoice(free, ["gpt-6.2-sol"], false)).toBe("");
     expect(eligibleRememberedChoice(free, [], true)).toBe(free);
   });

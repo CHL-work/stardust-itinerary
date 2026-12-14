@@ -44,9 +44,9 @@ describe("AI tab routine checks (JOB-094, JOB-096)", () => {
   });
 
   it("shows the automatic check after a key is saved: running with its model, then why it failed", () => {
-    const running = render(state(preferences({ providers: ["openai", "anthropic"] }, { autoCheck: { state: "running", model: "gpt-6.2-astra", reason: null } })));
+    const running = render(state(preferences({ providers: ["openai", "anthropic"] }, { autoCheck: { state: "running", model: "gpt-6.3-astra", reason: null } })));
     expect(running).toContain("Checking that this key can search the web…");
-    expect(running).toContain('<option value="gpt-6.2-astra" selected="">gpt-6.2-astra</option>');
+    expect(running).toContain('<option value="gpt-6.3-astra" selected="">gpt-6.3-astra</option>');
     // Ticked while it runs, and locked until it finishes.
     const toggle = (html: string) => html.match(/<input type="checkbox"[^>]*>/u)?.[0] ?? "";
     expect(toggle(running)).toContain('checked=""');

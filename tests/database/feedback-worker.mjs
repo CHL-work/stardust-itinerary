@@ -53,7 +53,7 @@ export async function testFeedbackWorker(pool, connectionString) {
   // current application worker uses 6.2; widen only the synthetic model fixture.
   // The real 0070 -> 0071 migration/default/history checks live in gpt-6-2.mjs.
   await pool.query(`ALTER TABLE feedback_triage_runs DROP CONSTRAINT feedback_triage_runs_model_check,
-    ADD CONSTRAINT feedback_triage_runs_model_check CHECK (model IN ('gpt-6-astra','gpt-6.2-astra'))`);
+    ADD CONSTRAINT feedback_triage_runs_model_check CHECK (model IN ('gpt-6-astra','gpt-6.3-astra'))`);
   const canonicalCounts = async () => (await pool.query(`SELECT
     (SELECT count(*)::int FROM itinerary_items) AS events,
     (SELECT count(*)::int FROM expenses) AS expenses,
@@ -113,7 +113,7 @@ export async function testFeedbackWorker(pool, connectionString) {
   assert.equal(await completeFeedbackRun(pool, first, firstOutput), 1);
   await assert.rejects(completeFeedbackRun(pool, first, firstOutput), /lease_expired/u);
   const firstRun = (await pool.query("SELECT * FROM feedback_triage_runs WHERE id=$1", [first.id])).rows[0];
-  assert.equal(firstRun.model, "gpt-6.2-astra");
+  assert.equal(firstRun.model, "gpt-6.3-astra");
   assert.equal(firstRun.effort, "medium");
   assert.equal(firstRun.attempt_count, 1);
   assert.equal(firstRun.input_tokens, "12");
@@ -222,7 +222,7 @@ export async function testFeedbackWorker(pool, connectionString) {
   const retrySecond = await claimFeedbackRun(pool);
   assert.equal(retrySecond.id, retryFirst.id);
   assert.equal((await pool.query("SELECT model FROM feedback_triage_runs WHERE id=$1", [retrySecond.id])).rows[0].model,
-    "gpt-6.2-astra", "a retry records the current model instead of a previous attempt's retired model");
+    "gpt-6.3-astra", "a retry records the current model instead of a previous attempt's retired model");
   assert.deepEqual(retrySecond.reportIds, retryFirst.reportIds);
   assert.notEqual(retrySecond.leaseOwner, retryFirst.leaseOwner);
   await failFeedbackRun(pool, retryFirst, "worker_failed");
@@ -242,4 +242,7 @@ export async function testFeedbackWorker(pool, connectionString) {
   assert.equal((await pool.query("SELECT count(*)::int AS count FROM feedback_events WHERE run_id=$1 AND event_type='triage.exhausted'", [retryFirst.id])).rows[0].count, 1, "Exhaustion receipt is not repeated");
   assert.equal((await pool.query("SELECT count(*)::int AS count FROM feedback_triage_items WHERE report_id=$1", [privateId])).rows[0].count, 0);
   assert.deepEqual(await canonicalCounts(), beforeCanonical, "Triage and issue delivery never mutate canonical events, money or proposals");
+  // Restore the 0044 model on these synthetic fixtures before the historical 0071 migration.
+  await pool.query("UPDATE feedback_triage_runs SET model='gpt-6-astra' WHERE id=ANY($1::uuid[])",
+    [[first.id, second.id, third.id, retryFirst.id]]);
 }

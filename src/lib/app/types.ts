@@ -10,11 +10,11 @@ export const MEMBER_MODEL = "gpt-6.2-sol" as const;
 /** Models a person can choose: owners in a sponsored trip, and anyone on their own key. */
 export const selectableOwnerModels = [
   DEFAULT_OWNER_MODEL,
-  "gpt-6.2-astra",
+  "gpt-6.3-astra",
   "claude-haiku-5-5",
   "claude-sonnet-5-5",
   "claude-opus-5-5",
-  "claude-fable-5-1",
+  "claude-fable-5-2",
   "gemini-4-carbon",
   "gemini-4-neon",
   "gemini-4-hydrogen",
@@ -36,8 +36,10 @@ export type SelectableOwnerModel = (typeof selectableOwnerModels)[number];
 
 /** Retired selections accepted only as aliases; historical request records keep their actual model. */
 export const retiredOwnerModelReplacements = {
+  "claude-fable-5-1": "claude-fable-5-2",
+  "gpt-6.2-astra": "gpt-6.3-astra",
   "gpt-6.1-sol": "gpt-6.2-sol",
-  "gpt-6-astra": "gpt-6.2-astra",
+  "gpt-6-astra": "gpt-6.3-astra",
   "gpt-6.1-terra": "gpt-6.2-sol",
   "gpt-6-luna": "gpt-6.2-sol",
   "gemini-4-argon": "gemini-4-carbon",
@@ -96,7 +98,7 @@ export const ownerModelRegistry = {
     authenticationMode: "api_key",
     reasoningEffort: "low",
   },
-  "gpt-6.2-astra": {
+  "gpt-6.3-astra": {
     provider: "openai",
     transport: "codex_sdk",
     authenticationMode: "api_key",
@@ -120,7 +122,7 @@ export const ownerModelRegistry = {
     authenticationMode: "api_key",
     effort: "low",
   },
-  "claude-fable-5-1": {
+  "claude-fable-5-2": {
     provider: "anthropic",
     transport: "claude_agent_sdk",
     authenticationMode: "api_key",

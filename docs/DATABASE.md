@@ -43,6 +43,8 @@ Checksums are taken over raw file bytes, so line endings matter. `.gitattributes
 
 ### Compatibility checkpoints
 
+**2026-12-14 · gpt-6.3-astra, claude-fable-5-2:** New forward migrations map active models, retain retired prices and prior verification evidence, and require fresh checks for changed routine models. Before a rollback, pause affected routines and preferences writes, map active selections and defaults to IDs the target supports, and ship a forward fix retaining all migration files and history.
+
 | Migration / feature | Recovery implication |
 | --- | --- |
 | 0012–0013, 0027–0031 | Effective-audience snapshots, pending visibility and proposal-only private owner review are security semantics, not interchangeable function versions. |

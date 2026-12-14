@@ -52,7 +52,7 @@ export async function testAiModelPreferences(pool, connectionString) {
 
     await pool.query("UPDATE account_ai_preferences SET chat_effort='high', routine_effort='low', routine_opted_out=true, revision=9 WHERE user_id=$1", [owner.userId]);
     const choice = await saveAiModelPreferences(pool, owner, tripId, { expectedRevision: freeSaved.revision, modelChoice: "gpt-6-astra" });
-    assert.equal(choice.lastModelChoice, "gpt-6.2-astra");
+    assert.equal(choice.lastModelChoice, "gpt-6.3-astra");
     assert.deepEqual((await pool.query("SELECT chat_effort,routine_effort,routine_opted_out,revision FROM account_ai_preferences WHERE user_id=$1", [owner.userId])).rows[0],
       { chat_effort: "high", routine_effort: "low", routine_opted_out: true, revision: 9 });
     const show = await saveAiModelPreferences(pool, owner, tripId, { expectedRevision: choice.revision, showFreeModels: true });

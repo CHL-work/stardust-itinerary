@@ -21,7 +21,7 @@ export function isSelectableModel(value: unknown): value is SelectableOwnerModel
  * searching model, at medium effort, so a warning about a delay or closure is worth trusting.
  */
 export const routineDefaultModels: Readonly<Record<KeyedModelProvider, SelectableOwnerModel>> = {
-  openai: "gpt-6.2-astra",
+  openai: "gpt-6.3-astra",
   anthropic: "claude-opus-5-5",
   google: "gemini-4-carbon",
 };

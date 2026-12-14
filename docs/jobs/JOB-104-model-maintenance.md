@@ -1,5 +1,7 @@
 # JOB-104 — Daily model maintenance
 
+**2026-12-14 · gpt-6.3-astra, claude-fable-5-2:** verified catalog and price tables; release requires the full disposable-database check and public CI. Docs impact: current model references, source evidence, migration notes and changelog. No change to hosting, credentials, roles, localization policy, or other product contracts.
+
 - Status: review · Priority: P1 · Claimant: Codex · Started: 2026-12-14 03:10 UTC
 - Branch: agent/JOB-104-model-maintenance · Depends on JOB-103
 - Owner request: trusted private discovery using a ChatGPT plan, no paid API fallback. Push compatible updates only after tests; use the existing [deployment](../DEPLOYMENT.md).

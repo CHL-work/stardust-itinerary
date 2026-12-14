@@ -58,8 +58,8 @@ afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 describe("completion evaluator preflight", () => {
   it.each([
     [], ["--run-live"], ["--model=gpt-6.2-sol"], ["--run-live", "--model=unknown"],
-    ["--run-live", "--model=gpt-6.2-astra"], ["--run-live", "--model=__proto__"],
-    ["--run-live", "--model=gpt-6.2-sol", "--model=claude-fable-5-1"],
+    ["--run-live", "--model=gpt-6.3-astra"], ["--run-live", "--model=__proto__"],
+    ["--run-live", "--model=gpt-6.2-sol", "--model=claude-fable-5-2"],
     ["--run-live", "--run-live", "--model=gpt-6.2-sol"],
     ["--run-live", "--model=gpt-6.2-sol", "--prompt=arbitrary"],
     ["--run-live", "--model=gpt-6.2-sol", "--date=2026-09-11"],
@@ -73,7 +73,7 @@ describe("completion evaluator preflight", () => {
   it("anchors the fixed public prompt to actual Japan date and accepts only the incident models", () => {
     expect(currentJapanDate(new Date("2026-09-11T15:00:00Z"))).toBe("2026-09-12");
     expect(parseOptions(["--", "--run-live", "--model=gpt-6.2-sol"])).toEqual(options);
-    expect(parseOptions(["--run-live", "--model=claude-fable-5-1", "--date=2026-09-12"]).model).toBe("claude-fable-5-1");
+    expect(parseOptions(["--run-live", "--model=claude-fable-5-2", "--date=2026-09-12"]).model).toBe("claude-fable-5-2");
     const prompt = publicDiscoveryPrompt(options.date);
     expect(prompt).toContain("Nagoya"); expect(prompt).toContain("2026-09-12");
     expect(prompt).toContain("Pokémon, Detective Conan, and Gundam");
