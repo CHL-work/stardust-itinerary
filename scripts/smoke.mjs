@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { readdir, readFile } from "node:fs/promises";
@@ -19,6 +20,10 @@ const server = spawn(
       ...(process.env.TEST_DATABASE_URL ? {
         DATABASE_URL: process.env.TEST_DATABASE_URL,
         DATABASE_DIRECT_URL: process.env.TEST_DATABASE_URL,
+        APP_BASE_URL: origin,
+        AUTH_SECRET: randomBytes(32).toString("hex"),
+        GOOGLE_CLIENT_ID: "synthetic",
+        GOOGLE_CLIENT_SECRET: "synthetic",
       } : {}),
       HOSTNAME: "127.0.0.1",
       PORT: String(port),
@@ -81,6 +86,18 @@ async function stopServer() {
 
 try {
   await waitForHealth();
+
+  if (process.env.TEST_DATABASE_URL) {
+    const metadata = await fetch(origin + "/.well-known/oauth-protected-resource/mcp");
+    const issuer = await fetch(origin + "/.well-known/oauth-authorization-server");
+    const denied = await fetch(origin + "/mcp", {method:"POST"});
+    const page = await fetch(origin + "/oauth/consent");
+    if (!metadata.ok || (await metadata.json()).resource !== origin + "/mcp" || !issuer.ok ||
+        (await issuer.json()).issuer !== origin || denied.status !== 401 ||
+        !denied.headers.get("www-authenticate")?.includes("oauth-protected-resource/mcp") ||
+        !page.ok || page.headers.get("referrer-policy") !== "same-origin" ||
+        page.headers.get("x-frame-options") !== "DENY") throw new Error("MCP deployment wiring failed.");
+  }
 
   const packageInfo = JSON.parse(await readFile(path.join(process.cwd(), "package.json"), "utf8"));
   const mapVersion = packageInfo.dependencies["maplibre-gl"];

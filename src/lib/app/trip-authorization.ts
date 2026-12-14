@@ -2,11 +2,14 @@ import type { PoolClient } from "pg";
 import type { AuthenticatedSession } from "@/lib/auth/repository";
 import { AppForbiddenError, AppNotFoundError } from "@/lib/app/repository";
 
+/** The identity shared by a browser session and an authorized, trip-bound connector. */
+export type TripActor = Pick<AuthenticatedSession, "userId" | "tripId" | "memberId" | "role">;
+
 /** Short database mutations serialize with role changes/removal on the trip row.
  * Never hold this lock across provider or external network work. */
 export async function lockCurrentTripActor(
   client: Pick<PoolClient, "query">,
-  session: AuthenticatedSession,
+  session: TripActor,
   options: { owner?: boolean } = {},
 ): Promise<void> {
   const trip = await client.query("SELECT id FROM trips WHERE id = $1 FOR UPDATE", [session.tripId]);

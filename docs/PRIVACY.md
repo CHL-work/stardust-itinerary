@@ -1,6 +1,6 @@
 # Privacy notice
 
-This notice covers the public instance at <https://stardust-itinerary.chl-work.com>, which the project's maintainer runs as a personal project (the operator). It describes what the software stores and shares. Last updated 8 November 2026.
+This notice covers the public instance at <https://stardust-itinerary.chl-work.com>, which the project's maintainer runs as a personal project (the operator). It describes what the software stores and shares. Last updated 13 December 2026.
 
 If you run your own instance, adapt this notice to your hosting and contact details, and link it with `PRIVACY_NOTICE_URL` (see [deployment](DEPLOYMENT.md)).
 
@@ -39,6 +39,8 @@ The optional account-key storage backend keeps encrypted key material in Google 
   - whether the operator suspended your account, and when.
 
 ## Who receives it
+
+**External AI apps:** if you [connect one](MCP.md), it can read the chosen trip's member names, events, notes, costs and balances, including private records you can see, and optionally propose changes. Its own terms apply. Stardust stores registration details, hashed access credentials, grants, and proposal audit and retry records, not the app's chat or photos. Disconnect in AI → Connected AI apps. Access can persist for 30 days after authorization, even across sign-out. Revoking it does not recall information already shared.
 
 - **Other members of a trip** see that trip's shared content, as permitted by their role. Events the trip AI adds are shared with the whole trip unless you ask for privacy or they are clearly just for you. Private events are visible only to the people they are shared with.
 - **Free AI, when enabled:** signed-in users and guests can select a supported free model without a key; the composer defaults to free without your own saved API key. Your prompt, trip-wide planning facts and your recent free-model conversation go to Kilo Code's AI Gateway and the selected free model's provider. They may keep this data and use it for training: do not send sensitive details. The app does not automatically include private events, existing expenses, event notes or URLs, saved AI instructions, or previous paid-model conversations. Member names are replaced with aliases unless you supplied them in this free conversation. This reduces what is shared; it does not anonymize what you type. Free AI has no pictures, web search or background checks, and never falls back to a paid key.

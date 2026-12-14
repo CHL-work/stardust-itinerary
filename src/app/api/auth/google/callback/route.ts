@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ResponseBodyError } from "openid-client";
 
+import { consentCookie } from "@/lib/mcp/consent";
 import { getAuthConfig } from "@/lib/auth/config";
 import { clearAccountCookie, issueAccountOnboarding, publicSignupEnabled, setAccountCookie } from "@/lib/auth/account-session";
 import {
@@ -90,7 +91,8 @@ export async function GET(request: NextRequest) {
         return response;
       }
     }
-    const response = NextResponse.redirect(new URL("/", config.appBaseUrl));
+    const resume = !claimToken && !joinToken && request.cookies.has(consentCookie);
+    const response = NextResponse.redirect(new URL(resume ? "/oauth/consent" : "/", config.appBaseUrl));
     setLocaleCookie(response, await readGoogleSignInLocale(pool, identity), config.appBaseUrl.protocol === "https:");
     clearOAuthCookies(response, config);
     response.cookies.delete(authCookieNames.claimIntent);

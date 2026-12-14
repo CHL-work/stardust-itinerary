@@ -1948,3 +1948,111 @@
     padding: 0 var(--space-4) var(--space-3);
   }
 }
+
+/* Personal AI connections and the server-rendered, one-trip consent form. */
+:root[data-ui="new"] :is(.mcp-panel, .mcp-consent form) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+:root[data-ui="new"] .mcp-panel :is(p, ul) {
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+:root[data-ui="new"] .mcp-panel [role="alert"] {
+  color: var(--rose);
+}
+
+:root[data-ui="new"] .mcp-panel [role="status"] {
+  color: var(--mint);
+}
+
+:root[data-ui="new"] .mcp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+:root[data-ui="new"] .mcp-row > :is(div, input) {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+
+:root[data-ui="new"] .mcp-row > input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+:root[data-ui="new"] .mcp-panel li {
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+:root[data-ui="new"] .mcp-row > div {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+:root[data-ui="new"] .mcp-row strong {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+:root[data-ui="new"] .mcp-consent {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+:root[data-ui="new"] .mcp-request {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--panel-raised);
+}
+
+:root[data-ui="new"] .mcp-request dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+:root[data-ui="new"] .mcp-request dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 700;
+}
+
+:root[data-ui="new"] .mcp-request dd + dt {
+  margin-top: var(--space-3);
+}
+
+:root[data-ui="new"] .mcp-request bdi[dir="ltr"] {
+  color: var(--violet);
+}
+
+:root[data-ui="new"] .mcp-scope {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 44px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+:root[data-ui="new"] .mcp-scope input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--violet);
+}

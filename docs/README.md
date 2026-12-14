@@ -45,6 +45,8 @@ Every document in this repository, by area, with one line each. The [README](../
 
 ## AI
 
+- [Personal AI apps via MCP](MCP.md) — setup, consent, tools, expiry and revocation.
+
 - [AI and agents](AI_AND_AGENTS.md): how requests flow, proposals instead of direct writes, and trust boundaries. Start here.
 - [The AI tab](AI_TAB.md): usage and estimated cost, routine checks, effort, keys, remembered model choices, free-model visibility, instructions and conversations.
 - [Account-owned AI keys](AI_KEYS.md): user-bound Secret Manager storage, legacy encryption, cleanup and recovery.

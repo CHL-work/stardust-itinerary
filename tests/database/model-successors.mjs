@@ -5,10 +5,15 @@ import { migrate } from "../../scripts/db/migration-lib.mjs";
 const upgrades = [
   ["0074_model_successor.sql","gpt-6.2-astra","gpt-6.3-astra"],
   ["0075_model_successor.sql","claude-fable-5-1","claude-fable-5-2"],
+  ["0076_mcp.sql"],
 ];
 
 export async function testModelSuccessors(pool, connectionString) {
   for (const [migration, previous, next] of upgrades) {
+    if (migration === "0076_mcp.sql") {
+      assert.deepEqual(await migrate({ connectionString, through: migration }), [migration]);
+      continue;
+    }
     const user = randomUUID(), trip = randomUUID(), member = randomUUID();
     await pool.query("INSERT INTO app_users(id,display_name) VALUES($1,'Synthetic model owner')", [user]);
     await pool.query("INSERT INTO trips(id,owner_user_id,name,time_zone,default_currency,starts_on,ends_on) " +

@@ -15,7 +15,7 @@ Current product behavior, not deployment instructions. Hosting is covered by [se
 
 ## 3. Non-goals and unshipped work
 
-The app does not transmit money, guarantee venue availability/disruption detection, track live traveler location, give an LLM database/shell access, or promise closed-phone push delivery. Discord/Telegram delivery, the full departure-reminder engine and external-agent MCP access are not delivered; planned work is tracked in the [roadmap](ROADMAP.md). Public signup and guests remain deployment-controlled.
+The app does not transmit money, guarantee venue availability/disruption detection, track live traveler location, give an LLM database/shell access, or promise closed-phone push delivery. Discord/Telegram delivery and the full departure-reminder engine are not delivered; planned work is tracked in the [roadmap](ROADMAP.md). Public signup and guests remain deployment-controlled.
 
 ## 4. Roles and permissions
 
@@ -57,6 +57,8 @@ Pending events occupy ordinary timeline positions under their authorized audienc
 Small inline icons distinguish activities, meals, hotels, notes, transport and flights (including narrowly recognized legacy flights under D-102). Type icons supplement the separate privacy/lock/approval/status text and require no image download. [Event icons](MOBILE_CARDS.md#event-icons).
 
 ### 5.4 Ask AI and continue conversations
+
+An external AI client can [connect to one trip](MCP.md) to read visible data and propose changes for review. It never approves or posts directly.
 
 The AI tab gathers a user's AI on one page of collapsible sections: Usage with an estimated cost, Routine checks on their own key, API keys, AI instructions, and Conversations at the bottom, with the chat above the trip-specific past conversations it browses and resumes ([the AI tab](AI_TAB.md)). Picture extraction, bounded memory, manual account instructions, public research and structured clarification drafts feed typed proposals. Current dates derive from the trip's IANA zone, not trip start. Phone suspension does not require resending: persisted request status/results recover without provider replay. One request per bound user may run; different users run concurrently. [AI flow](AI_AND_AGENTS.md).
 

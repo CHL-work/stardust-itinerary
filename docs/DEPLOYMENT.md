@@ -2,6 +2,8 @@
 
 How the public instance runs, and how to run your own the same way. For a single machine, see [self-hosting](SELF_HOSTING.md).
 
+The web service also serves [remote MCP](MCP.md). Keep the canonical origin, OAuth discovery paths and authorization headers intact at the proxy. No new infrastructure or AI credentials required.
+
 ## What runs where
 
 ```mermaid

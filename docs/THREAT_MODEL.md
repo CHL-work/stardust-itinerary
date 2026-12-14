@@ -1,5 +1,7 @@
 # Threat model for the public instance
 
+**External AI apps (JOB-105):** treat the client name and tool inputs as untrusted. A deceptive client could retain authorized private items or propose misleading records. The user checks the callback origin and selected trip. Pinned callback families, PKCE, signed single-use consent, no framing, purpose-hashed credentials, rotating refresh, scoped current reads and human review limit the damage. Disconnect does not erase previously disclosed content. [Boundaries](MCP.md).
+
 What could go wrong when strangers can use the public instance, and what stops it (JOB-065). Hosting is in [deployment](DEPLOYMENT.md); identity and secrets in [identity and security](IDENTITY_AND_SECURITY.md). This page states the current design; [decisions](DECISIONS.md) record why.
 
 ## What is worth protecting

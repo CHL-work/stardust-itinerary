@@ -100,4 +100,4 @@ Optional open-app disruption notifications are deduplicated by content/episode w
 
 Application-level safeguards are bounded worker deadlines, database-gated due work, idempotent outbox delivery, revision fences and no locks across network calls. They do not create an availability SLA. Process restarts, backups, log retention and alerting belong to the deployment; database backup and restore rules are in [database](DATABASE.md#4-dump-and-restore-contract).
 
-An external MCP connector is planned, not implemented ([roadmap](ROADMAP.md)). Discord delivery, full route-based reminders and provider-managed conversation IDs are not implemented, regardless of interface names or older design prose.
+[MCP](MCP.md) uses stateless Streamable HTTP and PostgreSQL-backed OAuth across web replicas. No new worker, model transport or service. Discord delivery, full route-based reminders and provider-managed conversation IDs are not implemented, regardless of interface names or older design prose.

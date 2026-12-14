@@ -3301,6 +3301,7 @@ export function AppShell({ locale, messages }: { locale: Locale; messages: Messa
         )}
 
         {section === "ai" && <AiTab
+          allowConnections={Boolean(overview.session.userId && !overview.session.isGuest)}
           editorScope={`${overview.trip.id}:${overview.session.memberId}:${overview.session.userId ?? ""}`}
           keysChanged={() => { setModelPreferencesVersion((value) => value + 1); void refresh(); }} instructionsDirtyChanged={instructionsDirtyChanged}
           key={aiScope} tripId={overview.trip.id} locale={locale} messages={aiHistoryCopy}

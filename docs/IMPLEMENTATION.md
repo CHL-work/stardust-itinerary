@@ -20,7 +20,9 @@ Source map and safe verification guide. Runtime topology is in [architecture](AR
 - One light/dark layout (the classic layout was retired in JOB-081), twelve locales (eight of them translation packs, JOB-084, each page sending only its own language, JOB-085), Advanced settings, owner Activity and private feedback with a separate issue-only pipeline.
 - Destination Auto defaults (time zone/currency suggestions) for eligible trip creators, on the creator's own key or a free model (JOB-094).
 
-Not shipped: external MCP connector, structured preference collection (removed), full route-based reminders, Discord/Telegram delivery, closed-app push or automatic feedback fixes. Default-off public signup and operator/funding boundaries still apply.
+[MCP](MCP.md): `src/app/mcp`, `src/app/oauth`, `src/app/.well-known` and `src/lib/mcp`; migration 0076, synthetic coverage in `tests/database/mcp.mjs`.
+
+Not shipped: structured preference collection (removed), full route-based reminders, Discord/Telegram delivery, closed-app push or automatic feedback fixes. Default-off public signup and operator/funding boundaries still apply.
 
 ## 2. Stack
 

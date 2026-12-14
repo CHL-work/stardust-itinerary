@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  async headers() {
+    return [{ source: "/oauth/:path*", headers: [
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'none'" },
+      { key: "Referrer-Policy", value: "same-origin" },
+      { key: "X-Frame-Options", value: "DENY" },
+    ] }];
+  },
   serverExternalPackages: ["@anthropic-ai/claude-agent-sdk", "@openai/codex-sdk"],
   turbopack: {
     resolveAlias: {

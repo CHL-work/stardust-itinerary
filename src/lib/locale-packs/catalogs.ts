@@ -34,6 +34,7 @@ import { englishFeedbackActionNames, englishFeedbackEnvironmentNames, feedbackCo
 import { feedbackOperationsCopy } from "@/lib/feedback/operations-i18n";
 import { getMessages } from "@/lib/i18n";
 import { dayMapMessages } from "@/lib/maps/i18n";
+import { mcpMessages } from "@/lib/mcp/i18n";
 
 /**
  * Every locale pack section, with the English catalog it translates (JOB-084, D-096). Each value is the very
@@ -67,6 +68,7 @@ export const packCatalogs: Record<string, unknown> = {
   flight: flightMessages("en"),
   guest: guestMessages("en"),
   infoTip: { more: infoTipLabel("en") },
+  mcp: mcpMessages("en"),
   memberManagement: memberManagementMessages("en"),
   memberPayment: memberPaymentMessages("en"),
   mobileCards: mobileCardsMessages("en"),

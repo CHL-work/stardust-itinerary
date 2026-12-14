@@ -1,5 +1,7 @@
 # Identity, invitations, sessions and security
 
+[External apps](MCP.md) have separate time-limited OAuth grants. Browser login alone never grants access and sign-out does not revoke an approved connector. Use the AI tab to disconnect. No guest grants or subscription tokens.
+
 This is the current application contract. Deployment, credentials and recovery are covered by [deployment](DEPLOYMENT.md) and [self-hosting](SELF_HOSTING.md).
 
 ## 0. Implemented boundary

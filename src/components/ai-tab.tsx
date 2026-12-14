@@ -9,18 +9,20 @@ import { AiKeysSettings } from "@/components/ai-keys-settings";
 import { AiRoutineSection, ChatEffortSelect, useAiPreferences } from "@/components/ai-routine-section";
 import { AiSection, useAiSectionOpen } from "@/components/ai-section";
 import { AiUsageSection } from "@/components/ai-usage-section";
+import { McpConnections } from "@/components/mcp-connections";
 import { aiTabMessages } from "@/lib/ai/ai-tab-i18n";
 
 type Request = <T>(url: string, init?: RequestInit) => Promise<T>;
 
 /**
- * The AI tab (JOB-093, JOB-094, JOB-096): Usage, Routine checks, API keys and AI instructions, then
+ * The AI tab: Usage, Routine checks, API keys, external AI connections and AI instructions, then
  * Conversations at the bottom, which holds the chat and the past conversations. Every section collapses
  * and remembers its state in this browser.
  */
 export function AiTab(props: Omit<AiConversationPageProps, "chatFooter" | "sections"> & {
   /** Remounts the key and instruction editors before another identity can see their state. */
   editorScope: string;
+  allowConnections: boolean;
   keysChanged: () => void;
   instructionsDirtyChanged: (dirty: boolean) => void;
 }) {
@@ -42,6 +44,7 @@ export function AiTab(props: Omit<AiConversationPageProps, "chatFooter" | "secti
         summary={preferences.state.preferences?.providers.length ? String(preferences.state.preferences.providers.length) : undefined}>
         <AiKeysSettings embedded tripId={tripId} scope={editorScope} locale={locale} request={request as Request} changed={changed} />
       </AiSection>
+      {props.allowConnections && <McpConnections key={editorScope} locale={locale} request={request as Request} />}
       <AiSection id="instructions" title={copy.instructionsSection} open={instructionsOpen} onOpenChange={setInstructionsOpen}>
         <AiInstructionsSettings embedded tripId={tripId} scope={editorScope} locale={locale} request={request as AiInstructionsRequest}
           onDirtyChange={instructionsDirtyChanged} />

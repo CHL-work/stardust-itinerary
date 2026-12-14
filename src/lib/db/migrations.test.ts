@@ -80,6 +80,7 @@ describe("database migration contracts", () => {
       "0073_current_gemini_models.sql",
       "0074_model_successor.sql",
       "0075_model_successor.sql",
+      "0076_mcp.sql",
     ]);
 
     const sql = await Promise.all(

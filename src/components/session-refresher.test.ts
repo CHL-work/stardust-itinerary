@@ -15,7 +15,7 @@ describe("foreground session renewal", () => {
     vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
     effect.mockClear(); refresh.mockClear();
     page = Object.assign(new EventTarget(), { visibilityState: "visible" });
-    browser = Object.assign(new EventTarget(), { setTimeout, clearTimeout });
+    browser = Object.assign(new EventTarget(), { setTimeout, clearTimeout, location: { pathname: "/en" } });
     vi.stubGlobal("document", page);
     vi.stubGlobal("window", browser);
   });
@@ -24,6 +24,14 @@ describe("foreground session renewal", () => {
     SessionRefresher();
     cleanup = effect.mock.calls[0][0]();
   }
+
+  it("never rotates credentials under a native OAuth consent form", async () => {
+    Object.assign(browser, { location: { pathname: "/oauth/consent" } });
+    mount();
+    browser.dispatchEvent(new Event("pointerdown"));
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(refresh).not.toHaveBeenCalled();
+  });
 
   it("refreshes once on a visible visit, not periodically while idle", async () => {
     mount();

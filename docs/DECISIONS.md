@@ -2,6 +2,10 @@
 
 Current decisions are summarized here; accepted direction does not imply implementation or current permission to act. [IMPLEMENTATION](IMPLEMENTATION.md) describes shipped scope; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Superseded detail remains in Git history; do not follow historical rollout commands.
 
+## D-116: Delegated planning via MCP (December 13, 2026)
+
+The owner requested AI-client access from users' own plans. [MCP](MCP.md) delegates one Google-bound trip per connection with scope and reauthorization checks. Only the external app runs inference. Unlike requester-funded in-app quick adds, **all delegated writes require review**. No external account management, approval, new billing path, chat-history access or unattended provider work. This is separate from applying for hosted plan access.
+
 ## D-115: Private daily model maintenance (December 13, 2026)
 
 The owner authorized subscription-only research and automatic publication of compatible, tested successors under D-072/D-078. The private checker is not a hosted app provider: no public code or app data runs in the login job, no paid API fallback, and no model-authored code is applied. The existing public CI and production gates remain mandatory. [Release contract](DEPLOYMENT.md#model-maintenance).
@@ -579,4 +583,4 @@ These accepted changes refine the register without introducing duplicate decisio
 
 ## Questions before future implementation
 
-Open questions for planned work (an external MCP connector) belong with those jobs and the [roadmap](ROADMAP.md), not with obsolete global questions about regions, editor defaults or map providers already decided. Future route/reminder/communication providers require explicit cost, privacy and current terms review; existing optional infrastructure does not authorize activation.
+Open questions for planned work belong with those jobs and the [roadmap](ROADMAP.md), not with obsolete global questions about regions, editor defaults or map providers already decided. Future route/reminder/communication providers require explicit cost, privacy and current terms review; existing optional infrastructure does not authorize activation.

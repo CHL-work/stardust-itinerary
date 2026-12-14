@@ -6,6 +6,7 @@ The AI tab collects everything about a person's AI use on one page (JOB-093, JOB
 | --- | --- | --- |
 | Usage | no | 30 days of tokens by service, the estimated cost on your keys, and tables by service and by model. Loads when opened. |
 | Routine checks | no | On or off, the model and effort for automatic checks, and a "?" with what the checks do. The header says **Checking…** while a key is being tested. |
+| Connected AI apps · MCP | no | Google-bound members: copy the [connection URL](MCP.md), inspect trips and grants, disconnect an app. External chat is not billed or metered here. |
 | API keys | no | The [account-owned keys](AI_KEYS.md) editor, moved from Settings. |
 | AI instructions | no | The [personal instructions](AI_CUSTOM_INSTRUCTIONS.md) editor, moved from Settings. Leaving the AI tab with unsaved text asks first. |
 | Conversations | yes | The chat, then [past conversations](AI_CONVERSATION_HISTORY.md) under it: the selected conversation, the composer and the chat effort picker for requests on your own key, then the list. Choosing a past conversation scrolls up to it. |

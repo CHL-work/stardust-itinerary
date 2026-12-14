@@ -4,7 +4,7 @@ import type { Pool, PoolClient } from "pg";
 import type { AuthenticatedSession } from "@/lib/auth/repository";
 import { readCurrentSessionCeiling } from "@/lib/auth/session-lifetime";
 import { isPlatformOperator } from "@/lib/auth/operator-access";
-import { lockCurrentTripActor, requireAnotherBoundOwner } from "@/lib/app/trip-authorization";
+import { lockCurrentTripActor, requireAnotherBoundOwner, type TripActor } from "@/lib/app/trip-authorization";
 import { aiKeyProviderOrder, ownKeyModel } from "@/lib/ai/own-key-model";
 import { isGuestSession } from "@/lib/auth/guest-identity";
 import { freeModelLabel, freeAiSettings } from "@/lib/ai/free-model";
@@ -156,7 +156,7 @@ async function inTransaction<T>(pool: Pool, work: (client: PoolClient) => Promis
   }
 }
 
-function assertTrip(session: AuthenticatedSession, tripId: string): void {
+function assertTrip(session: TripActor, tripId: string): void {
   if (session.tripId !== tripId) {
     throw new AppForbiddenError("This trip is not available to the current member.");
   }
@@ -1962,12 +1962,16 @@ async function assertCurrentItineraryDates(
   if (day.rows[0]?.dates_valid !== true) throw new AppConflictError(tripDateErrors.event, TRIP_DATES_OUTSIDE);
 }
 
+/** Server-only provenance for delegated writes; never read this from a proposal patch. */
+type ConnectorOrigin = { mcpGrantId: string; mcpRequestId: string };
+
 export async function createChangeRequestWithClient(
   client: PoolClient,
-  session: AuthenticatedSession,
+  session: TripActor,
   tripId: string,
   input: ChangeRequestInput,
   id: string,
+  connector?: ConnectorOrigin,
 ): Promise<{ id: string; status: "pending" }> {
     assertTrip(session, tripId);
     await lockCurrentTripActor(client, session);
@@ -2332,6 +2336,7 @@ export async function createChangeRequestWithClient(
       entityId: id,
       action: "requested",
       after: { ...input, source },
+      ...(connector ? { metadata: { ...connector, requiresOwnerReview: true } } : {}),
     });
   return { id, status: "pending" };
 }
@@ -2374,9 +2379,10 @@ export async function createAiItineraryCreateRequestsWithClient(
 
 export async function createAiCreateRequestsWithClient(
   client: PoolClient,
-  session: AuthenticatedSession,
+  session: TripActor,
   tripId: string,
   inputs: readonly ChangeRequestInput[],
+  connector?: ConnectorOrigin,
 ): Promise<Array<{ id: string; status: "pending" }>> {
   assertTrip(session, tripId);
   if (inputs.length < 1 || inputs.length > 20) {
@@ -2400,6 +2406,7 @@ export async function createAiCreateRequestsWithClient(
       tripId,
       inputs[index]!,
       ids[index]!,
+      connector,
     ));
   }
   return created;
@@ -2486,7 +2493,7 @@ function sameLinkedExpense(
 
 async function selectPendingItineraryRequestForEdit(
   client: Queryable,
-  session: AuthenticatedSession,
+  session: TripActor,
   tripId: string,
   requestId: string,
   lock: boolean,
@@ -2669,14 +2676,14 @@ export async function updatePendingItineraryRequest(
   ));
 }
 
-/** The caller owns commit/rollback and must include AI completion in this transaction. */
+/** The caller owns commit/rollback, including the AI completion or delegated write receipt. */
 export async function updatePendingItineraryRequestWithClient(
   client: PoolClient,
-  session: AuthenticatedSession,
+  session: TripActor,
   tripId: string,
   requestId: string,
   input: PendingItineraryEditInput,
-  options?: { aiRequestId: string },
+  options?: { aiRequestId: string } | ConnectorOrigin,
 ): Promise<PendingItineraryEditDetail> {
   assertTrip(session, tripId);
   const parsedInput = pendingItineraryEditSchema.parse(input) as PendingItineraryEditInput;
@@ -2685,7 +2692,17 @@ export async function updatePendingItineraryRequestWithClient(
   }
 
     await lockCurrentTripActor(client, session);
-    if (options) {
+    if (options && "mcpGrantId" in options) {
+      // No provider request exists for MCP. Its locked grant is the provenance;
+      // a browser session or an arbitrary grant ID must not replace an AI request.
+      const grant = await client.query(
+        `SELECT id FROM mcp_grants WHERE id=$1 AND trip_id=$2 AND member_id=$3 AND user_id=$4
+           AND revoked_at IS NULL AND issued_at IS NOT NULL AND expires_at>now() AND access_until>now()
+           AND 'trip:propose'=ANY(string_to_array(scope, ' ')) FOR UPDATE`,
+        [options.mcpGrantId, tripId, session.memberId, session.userId],
+      );
+      if (grant.rowCount !== 1) throw new AppForbiddenError("The connector is no longer authorized.");
+    } else if (options) {
       // Provenance is supplied by the server, never the model. Revalidate it so
       // another identity's or completed request cannot authorize an AI edit.
       const provenance = await client.query(
@@ -2863,7 +2880,7 @@ export async function updatePendingItineraryRequestWithClient(
       metadata: {
         requestedByMemberId: request.requested_by_member_id,
         source: request.source,
-        ...(options ? { editSource: "ai", aiRequestId: options.aiRequestId, requiresOwnerReview: true } : {}),
+        ...(options ? { ...options, editSource: "ai", requiresOwnerReview: true } : {}),
       },
     });
 
@@ -3751,8 +3768,9 @@ export async function applyPermittedChangeRequestWithClient(
           `SELECT EXISTS (
              SELECT 1 FROM audit_events event
               WHERE event.trip_id = $1 AND event.entity_type = 'change_request'
-                AND event.entity_id = $2 AND event.action = 'proposal_updated'
-                AND event.metadata->>'editSource' = 'ai'
+                AND event.entity_id = $2
+                AND ((event.action = 'proposal_updated' AND event.metadata->>'editSource' = 'ai')
+                  OR (event.action = 'requested' AND event.metadata ? 'mcpGrantId'))
                 AND event.metadata->>'requiresOwnerReview' = 'true'
            ) AS edited_by_ai`,
           [tripId, request.id],

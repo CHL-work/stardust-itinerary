@@ -1,3 +1,4 @@
+import { testMcp } from "./mcp.mjs";
 import { testModelSuccessors } from "./model-successors.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -7347,6 +7348,7 @@ test(
       await testAiPreferencesAndRoutine(appPool,connectionString);
       await testTripDestinations(appPool,connectionString);
       await testTripEdgeClocks(appPool,connectionString);
+      await testMcp(appPool,connectionString);
 
     } finally {
       await appPool.end();

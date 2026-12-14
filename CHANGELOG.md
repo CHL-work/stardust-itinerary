@@ -4,6 +4,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+- **Connected AI apps (JOB-105):** authorize a personal MCP client to read one trip and propose event and expense changes. Includes read-only access, disconnection and review-only writes. No Stardust model call or automatic billing fallback.
+
 ### Model updates · 2026-12-14
 
 - 2026-12-14: [gpt-6.2-astra → gpt-6.3-astra](https://developers.openai.com/api/docs/models.md); [USD per million tokens](https://developers.openai.com/api/docs/pricing.md) input/cache read/output: 8 / 0.4 / 40. Migration `0074_model_successor.sql`.

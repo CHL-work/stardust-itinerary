@@ -8,6 +8,8 @@ const ACTIVITY_REFRESH_GAP_MS = 15 * 60 * 1_000;
 
 export function SessionRefresher() {
   useEffect(() => {
+    // A pointerdown must not rotate the cookie under a native consent POST.
+    if (window.location.pathname === "/oauth/consent") return;
     let refreshing = false;
     let lastRefreshAt = 0;
 

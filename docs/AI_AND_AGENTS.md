@@ -40,7 +40,7 @@ Owner operational logs do not make every member's private image/history readable
 
 ## 3. No-AI operation
 
-Manual itinerary/expense/member/Calendar workflows remain usable when AI is disabled, unauthenticated or provider-limited. Disabled AI must explain its state without silently switching provider, model or billing. An external-agent import/export/MCP workflow is not implied by this fallback; it is separate, unimplemented future work.
+Manual itinerary/expense/member/Calendar workflows remain usable when AI is disabled, unauthenticated or provider-limited. Disabled AI must explain its state without silently switching provider, model or billing. [MCP](MCP.md) is a separate authorization path, not a funding fallback. Disabling trip AI revokes it.
 
 ## 4. Proposal, not direct mutation
 
@@ -155,7 +155,7 @@ Developer coding agents are outside the trip-app trust domain. Repository change
 
 ## 10. Future work boundaries
 
-A delegated MCP/OAuth connector is planned, not implemented, and needs its open design decisions resolved first. The classic UI has already been retired. Provider-managed memory, arbitrary retrieval tools, expense-edit AI, broader approval authority and live model changes must not be inferred from old design prose or proposed interfaces.
+The [delegated MCP connector](MCP.md) exposes scoped reads and reviewed proposals. Client chat, pictures and search remain external. The classic UI has already been retired. Provider-managed memory, arbitrary retrieval tools, expense-edit AI, broader approval authority and live model changes must not be inferred from old design prose or proposed interfaces.
 
 ## 11. Evaluation
 
