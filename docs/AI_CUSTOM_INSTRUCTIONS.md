@@ -1,5 +1,7 @@
 # Personal AI instructions
 
+[Personal AI](WORKSPACE.md#personal-ai) includes your instructions on your own key only. They are not shared with free chat or Calendar duplicate checks.
+
 One explicitly user-edited Settings field replaces the former structured preference profiles, media catalogs and preference conversations. This is personal customization, not permission to replace the application's security instructions.
 
 ## User workflow

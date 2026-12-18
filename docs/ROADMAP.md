@@ -12,6 +12,7 @@ Where the project is going, in job-sized steps. Each job gets a file in [`jobs/`
 
 | Job | What | Status |
 | --- | --- | --- |
+| JOB-107 | [Planner layout, Home and personal AI](WORKSPACE.md) | Review: same limited pilot |
 | JOB-106 | [Personal planner](WORKSPACE.md) | Limited pilot: one-event invitations now; reusable groups, recurrence and independent personal ledgers deferred |
 | JOB-105 | [Personal AI connectors](MCP.md) | Review: scoped, proposal-only remote MCP |
 | JOB-104 | Private daily model maintenance | Review: isolated discovery, compatibility tests and CI-gated releases (D-115) |

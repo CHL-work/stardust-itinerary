@@ -57,6 +57,13 @@ export type WorkspaceEvent = Required<PersonalDraft> & {
   tripName?: string;
   tripDate?: string;
   private?: boolean;
+  /** Trip display metadata; a personal draft never carries these fields. */
+  mapUrl?: string | null;
+  isFlight?: boolean;
+  departureLocationName?: string | null;
+  departureMapUrl?: string | null;
+  destinationLocationName?: string | null;
+  destinationMapUrl?: string | null;
 };
 
 export type WorkspaceData = {

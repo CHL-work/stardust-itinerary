@@ -1,0 +1,72 @@
+/* Share the trip layout and components. Only account-specific interaction
+   targets and calendar/agenda transitions need rules here. */
+:root[data-ui="new"] .wp-calendar + .overview-day-header {
+  margin-top: var(--space-4);
+}
+
+:root[data-ui="new"] .wp-event-detail,
+:root[data-ui="new"] .wp-next-detail {
+  position: relative;
+}
+
+:root[data-ui="new"] .wp-root .wp-event-row,
+:root[data-ui="new"] .wp-root .wp-next-detail button {
+  min-height: 0;
+  max-width: 100%;
+  padding: 0;
+  text-align: start;
+  color: inherit;
+  border: none;
+  background: transparent;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+:root[data-ui="new"] .wp-event-row::after,
+:root[data-ui="new"] .wp-next-detail button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+}
+
+:root[data-ui="new"] .wp-event-row > svg {
+  vertical-align: middle;
+  color: var(--faint);
+}
+
+:root[data-ui="new"] .wp-root .wp-next-detail button {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin-top: var(--space-2);
+  color: var(--violet);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+:root[data-ui="new"] .wp-root .timeline-row .wp-labels small {
+  display: inline-flex;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:root[data-ui="new"] .wp-event-detail .wp-trip-tag > svg {
+  flex-shrink: 0;
+}
+
+:root[data-ui="new"] .wp-root .wp-agenda-range {
+  margin-bottom: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+:root[data-ui="new"] .wp-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  padding: var(--space-2);
+}

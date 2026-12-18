@@ -1,5 +1,7 @@
 # Database Contract
 
+**0080–0081 (JOB-107)** add pilot chat turns, proposal/usage receipts, free attempts and a revisioned account Home setting. No trip data backfill. Roll forward with all receipts intact; the existing [pilot switch](DEPLOYMENT.md#personal-planner-pilot) remains the kill switch.
+
 **0077–0079 (JOB-106)** extend new onboarding grants to 24 hours and add default-empty enrollment, account events, event audiences, revision and audit records, encrypted Calendar access, occurrence receipts and metered duplicate checks. No trip backfill or conversion. [Planner](WORKSPACE.md) · [rollout and recovery](DEPLOYMENT.md#personal-planner-pilot).
 
 **0076 (JOB-105)** adds MCP clients, trip grants, spent refresh hashes, idempotent proposal receipts and grant revocation triggers. No changes to past trip content. [Access and rollback](MCP.md).

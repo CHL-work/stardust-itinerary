@@ -24,7 +24,7 @@ I wanted a travel AI assistant that organizes travel, for a group or just for me
 - **Paste an email or a text:** paste a confirmation email or a message, and the AI turns it into events and expenses.
 - **Expenses that add up:** who paid, who owes whom, repayments and suggested settlements, all calculated by code, so nobody has to chase the numbers.
 - **One shared itinerary:** one destination or several, each day in time order on its own local clock, with private events, day maps and weather.
-- **Personal planner (limited pilot):** [use a calendar without creating a trip](docs/WORKSPACE.md), overlay your trips and share individual events.
+- **Personal planner (limited pilot):** [use a calendar without creating a trip](docs/WORKSPACE.md), overlay trips, save Home, share individual events and draft plans with personal AI.
 - **Use your AI app:** [connect via MCP](docs/MCP.md) to read a trip and draft events or expenses from a compatible personal AI client. Review changes in Stardust.
 - **Usage you can see:** the AI tab charts your tokens per day with an estimated cost.
 - **Free or your own key:** free AI for text planning, or your own OpenAI, Anthropic or Gemini key. Keys are encrypted (Cloud KMS, kept in Google Secret Manager on the public instance) and never shown again.

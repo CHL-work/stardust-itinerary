@@ -58,6 +58,8 @@ Small inline icons distinguish activities, meals, hotels, notes, transport and f
 
 ### 5.4 Ask AI and continue conversations
 
+The [personal planner](WORKSPACE.md#personal-ai) uses the same navigation, timeline and AI layout with a separate personal chat and an optional private Home setting. Changes require confirmation and cannot modify a trip. The following rules concern trip conversations.
+
 An external AI client can [connect to one trip](MCP.md) to read visible data and propose changes for review. It never approves or posts directly.
 
 The AI tab gathers a user's AI on one page of collapsible sections: Usage with an estimated cost, Routine checks on their own key, API keys, AI instructions, and Conversations at the bottom, with the chat above the trip-specific past conversations it browses and resumes ([the AI tab](AI_TAB.md)). Picture extraction, bounded memory, manual account instructions, public research and structured clarification drafts feed typed proposals. Current dates derive from the trip's IANA zone, not trip start. Phone suspension does not require resending: persisted request status/results recover without provider replay. One request per bound user may run; different users run concurrently. [AI flow](AI_AND_AGENTS.md).

@@ -1,12 +1,16 @@
-import { CalendarDays, ChevronLeft, ChevronRight, LockKeyhole, MapPin, Plus, UsersRound } from "lucide-react";
-import { EventTypeIcon } from "@/components/event-type-icon";
-import { calendarImportMessages } from "@/lib/calendar/import-i18n";
+import { useLayoutEffect, useRef } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { DayAccordion } from "@/components/current-day-groups";
+import { DayStripView, OverviewDayStrip, revealItineraryDay } from "@/components/new-ui/trip-overview-bar";
+import { PlannerTimeline, eventCount } from "./timeline";
 import { countLabel, getMessages, type Locale } from "@/lib/i18n";
 import type { WorkspaceData, WorkspaceEvent } from "@/lib/workspace/types";
 import {
-  dayEvents, dayList, eventClock, plannerDate, shiftDay, shiftMonth, sourceKey, tripPriority, validDay, views, weekStart, type PlannerView,
+  dayEvents, dayList, plannerDate, shiftDay, shiftMonth, sourceKey, tripPriority, validDay, views, weekStart, type PlannerView,
 } from "@/lib/workspace/ui-calendar";
 import { workspaceMessages } from "@/lib/workspace/ui-i18n";
+
+export { PlannerNext } from "./timeline";
 
 type PageProps = {
   date: string; today: string; view: PlannerView; locale: Locale;
@@ -17,15 +21,27 @@ export function navigateDate(date: string, view: PlannerView, by: 1 | -1) {
   return view === "month" ? shiftMonth(date, by) : shiftDay(date, by * (view === "day" ? 1 : view === "week" ? 7 : 14));
 }
 
-export function CalendarStrip({ date, today, view, locale, events, select }: PageProps) {
+export function CalendarStrip({ date, today, view, locale, events, select, compact = false }: PageProps & {compact?: boolean}) {
   const text = getMessages(locale);
   const copy = workspaceMessages(locale);
   const month = view === "month";
   const start = weekStart(month ? date.slice(0,8) + "01" : date);
   const days = dayList(start, month ? 42 : 7);
   const fullMonth = month && days[35]?.slice(0,7) !== date.slice(0,7) ? days.slice(0,35) : days;
-  return <section className="wp-calendar">
-    <div className="wp-nav">
+  const heading = <div className="overview-day-header" aria-live="polite">
+    <div>
+      {date === today && <p className="eyebrow">{text.currentDay}</p>}
+      <h2>{plannerDate(date,locale,{dateStyle:"full"})}</h2>
+      <small>{eventCount(dayEvents(events,date),locale)}</small>
+    </div>
+  </div>;
+  if (compact && view === "day") return <>
+    <OverviewDayStrip days={days.map(date=>({date}))} selectedDate={date} todayDate={today} locale={locale} select={select}/>
+    {heading}
+  </>;
+  if (compact && !month) return null;
+  return <><section className="wp-calendar">
+    {!compact && <div className="wp-nav">
       <div className="wp-date-nav">
         <button type="button" aria-label={copy.previous} onClick={() => select(navigateDate(date, view, -1))}><ChevronLeft size={20}/></button>
         <label className="wp-date-pick">
@@ -41,8 +57,8 @@ export function CalendarStrip({ date, today, view, locale, events, select }: Pag
         {views.map(option => <button key={option} type="button" aria-pressed={option === view}
           onClick={() => select(date, option)}>{copy[option]}</button>)}
       </div>
-    </div>
-    {view !== "agenda" && <div className={"wp-grid" + (month ? " wp-month" : "")}>
+    </div>}
+    {(month || view === "day") && <div className={"wp-grid" + (month ? " wp-month" : "")}>
       {month && days.slice(0,7).map(day => <span aria-hidden="true" key={day}>
         {plannerDate(day, locale, { weekday: "short" })}</span>)}
       {fullMonth.map(day => {
@@ -61,71 +77,104 @@ export function CalendarStrip({ date, today, view, locale, events, select }: Pag
         </button>;
       })}
     </div>}
-  </section>;
+  </section>
+  {(month || view === "day") && heading}
+  </>;
 }
 
-function Row({ event, day, locale, onOpen, busy }: {
-  event: WorkspaceEvent; day: string; locale: Locale; onOpen: () => void; busy: boolean;
-}) {
-  const clock = eventClock(event, locale, day);
-  const text = getMessages(locale);
-  const trip = event.source === "trip";
-  return <button className="wp-event-row" onClick={onOpen} type="button" disabled={busy} data-source={event.source}
-    data-cancelled={event.status === "cancelled"}>
-    <span className="wp-clock">
-      <strong>{clock ? clock.start : calendarImportMessages(locale).allDay}</strong>
-      {clock?.end && <small>{clock.end}</small>}
-    </span>
-    <span className="wp-type"><EventTypeIcon size={19} itemType={event.itemType}/></span>
-    <span className="wp-description">
-      <strong>{event.title}</strong>
-      {event.locationName && <small><MapPin size={14}/>{event.locationName}</small>}
-      <span className="wp-labels">
-        {trip && <small className="wp-trip-tag">
-          {event.private && <LockKeyhole size={13} aria-label={text.privateEvent}/>}{event.tripName}
-        </small>}
-        {!trip && event.shared && <small className="wp-sent"><UsersRound size={14}/>{workspaceMessages(locale).shared}</small>}
-        {event.status === "cancelled" && <small className="wp-cancelled">{text.eventStatusCancelled}</small>}
-        {event.status === "pending" && <small className="wp-pending">{text.requestStatusPending}</small>}
-      </span>
-    </span>
-    <ChevronRight size={18} className="wp-open"/>
-  </button>;
-}
-
-export function Schedule({ date, today, view, locale, events, select, busy, open, add }: PageProps & {
+type ScheduleProps = PageProps & {
   busy: boolean;
-  open: (event: WorkspaceEvent) => void;
+  open: (event: WorkspaceEvent, share?: boolean) => void;
   add?: (date: string) => void;
+  edit?: (event: WorkspaceEvent) => void;
+};
+
+function DateGroups({ date, view, today, locale, select, busy, open, add, edit, groups }: ScheduleProps & {
+  groups: { day: string; items: WorkspaceEvent[] }[];
 }) {
-  const copy = workspaceMessages(locale);
+  const text = getMessages(locale);
+  const week = view === "week";
+  const root = useRef<HTMLDivElement>(null);
+  // Unlike a trip, the planner can open an arbitrary week. Reveal its cursor,
+  // not an unrelated current day. Never scroll on a background data refresh.
+  useLayoutEffect(() => {
+    if (!week) return;
+    const selected = root.current?.querySelector<HTMLDetailsElement>(`details[data-day-date="${date}"]`);
+    if (!selected) return;
+    selected.open = true;
+    selected.scrollIntoView({behavior:"instant",block:"start"});
+  }, [date,week]);
+
+  return <>
+    {week && <DayStripView days={groups.map(g => ({date:g.day}))} variant="jump"
+      selectedDate={date} todayDate={today} locale={locale} select={day=>{
+        revealItineraryDay(document, day);
+        // Keep Add, Calendar import and the assistant on the chosen day.
+        select(day);
+      }}/>}
+    <div className="itinerary-days wp-date-groups" ref={root}>
+      {groups.map(({day,items}) => {
+        const label = eventCount(items,locale);
+        const heading = <summary>
+          <span className="expense-day-toggle"><ChevronRight size={18}/><span>
+            <strong>{plannerDate(day,locale,{weekday:"long"})}</strong>
+            <small>{plannerDate(day,locale,{dateStyle:"full"})}{day === today ? " · " + text.today : ""} · {label}</small>
+          </span></span>
+          <strong className="expense-day-total" data-zero={!items.length}>{items.length ? label : text.noEvents}</strong>
+        </summary>;
+        const body = <div className="expense-day-body">
+          <PlannerTimeline items={items} day={day} locale={locale} busy={busy} open={open} edit={edit}/>
+          <div className="wp-group-actions">
+            <button type="button" className="mini-button" data-feedback-action="navigate" onClick={() => select(day,"day")}>
+              <CalendarDays size={16}/>{workspaceMessages(locale).day}
+            </button>
+            {add && <button type="button" className="mini-button" data-feedback-action="event_open" disabled={busy}
+              aria-label={text.addPlanItem + " · " + plannerDate(day,locale,{dateStyle:"full"})} onClick={() => add(day)}>
+              <Plus size={16}/>{text.addPlanItem}
+            </button>}
+          </div>
+        </div>;
+        return week ? <DayAccordion key={day} className="itinerary-day" date={day} today={today}>
+          {heading}{body}
+        </DayAccordion> : <details key={day} open data-day-date={day}
+          className={"expense-day itinerary-day" + (day===today ? " is-current-day" : "")}>
+          {heading}{body}
+        </details>;
+      })}
+      {groups.length === 0 && <p className="empty-state">{workspaceMessages(locale).free}</p>}
+    </div>
+  </>;
+}
+
+export function Schedule(props: ScheduleProps) {
+  const { date, view, locale, events, select, busy, open, add, edit } = props;
   const text = getMessages(locale);
   const days = view === "week" ? dayList(weekStart(date), 7) : view === "agenda" ? dayList(date, 14) : [date];
-  const show = days.map(day => ({ day, items: dayEvents(events, day) })).filter(group => view !== "agenda" || group.items.length);
-  return <div className="wp-schedule">
-    {view === "agenda" && <h2>{plannerDate(date, locale, {dateStyle:"medium"})} – {plannerDate(days.at(-1)!, locale, {dateStyle:"medium"})}</h2>}
-    {show.length === 0 && <div className="wp-empty"><CalendarDays size={31}/><strong>{copy.free}</strong></div>}
-    {show.map(({day, items}) => <section key={day}>
-      <div className="wp-day-heading">
-        <h2>{days.length === 1
-          ? plannerDate(day, locale, { weekday: "long", month: "long", day: "numeric" })
-          : <button type="button" onClick={() => select(day, "day")}>{plannerDate(day, locale, { weekday: "short", month: "short", day: "numeric" })}</button>}
-        </h2>
-        {day === today && <small>{text.today}</small>}
-        {add && days.length > 1 && <button type="button" aria-label={text.addPlanItem + " · " + plannerDate(day, locale, {dateStyle:"full"})}
-          className="icon-button" onClick={() => add(day)}><Plus size={18}/></button>}
+  const grouped = view === "week" || view === "agenda";
+  const groups = days.map(day => ({day, items:dayEvents(events,day)})).filter(group => view !== "agenda" || group.items.length);
+  const items = events.filter(e => e.date <= days[days.length - 1] && e.lastDate >= days[0]);
+  return <>
+    <div className="section-heading day-section-heading">
+      <div>
+        <p className="eyebrow">{eventCount(items,locale)}</p>
+        <h2>{view === "agenda" ? workspaceMessages(locale).agenda : text.itinerary}</h2>
       </div>
-      {!!items.length ? <div className="wp-rows">
-        {items.map(event => <Row key={sourceKey(event)} day={day} event={event} locale={locale} busy={busy} onOpen={() => open(event)} />)}
-      </div> : days.length === 1
-        ? <div className="wp-empty">
-          <span><CalendarDays size={30}/></span>
-          <strong>{copy.free}</strong>
-          {add && <button className="ghost-button" type="button" onClick={() => add(day)}><Plus size={17}/>{text.addPlanItem}</button>}
-        </div>
-        : <p>{text.noEvents}</p>}
-    </section>)}
-  </div>;
+      {add && <button type="button" data-feedback-action="event_open" className="primary-button fit-button"
+        disabled={busy} onClick={() => add(date)}><Plus size={16}/> {text.addPlanItem}</button>}
+    </div>
+    {view === "agenda" && <p className="wp-agenda-range">
+      {plannerDate(date,locale,{dateStyle:"medium"})} – {plannerDate(days.at(-1)!,locale,{dateStyle:"medium"})}
+    </p>}
+    {grouped ? <DateGroups key={view + ":" + days[0]} {...props} groups={groups}/>
+      : <PlannerTimeline day={date} items={groups[0].items} locale={locale} busy={busy} open={open} edit={edit}/>}
+    <button data-feedback-action="navigate" type="button" className="full-day-button standalone-day-button"
+      onClick={() => {
+        if (grouped) window.scrollTo(0,0);
+        select(grouped ? props.today : date,grouped ? "day" : "week");
+      }}>
+      {grouped ? text.today : text.allPlans} <ChevronRight size={17}/>
+    </button>
+  </>;
 }
 
 export function Trips({ locale, today, trips, busy, onTrip }: {

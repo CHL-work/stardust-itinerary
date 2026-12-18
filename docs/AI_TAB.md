@@ -1,5 +1,7 @@
 # The AI tab: usage, routine checks, effort, keys and instructions
 
+The [personal AI tab](WORKSPACE.md#personal-ai) uses this visual layout with a separate account history and preview-before-save workflow. The trip settings and checks below are trip-scoped.
+
 [Calendar duplicate checks](WORKSPACE.md#import) are separate from conversations. Metered review calls contribute to usage, not chat history.
 
 The AI tab collects everything about a person's AI use on one page (JOB-093, JOB-094, JOB-096, [D-105](DECISIONS.md), [D-106](DECISIONS.md), [D-108](DECISIONS.md)). Every section is a native disclosure that collapses, and the browser remembers which sections are open (`stardust.ai-tab.sections` in local storage; no trip or account data).

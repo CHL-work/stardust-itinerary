@@ -119,7 +119,7 @@ import { aiRequestDeliveryTimeoutMs } from "@/lib/ai/request-budget";
 import { aiImageMessages, type AiImageMessages } from "@/lib/ai/image-i18n";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { workspaceMessages } from "@/lib/workspace/ui-i18n";
-import { NewBottomNav, QuickAiButton } from "@/components/new-ui/new-navigation";
+import { NewBottomNav, QuickAiButton, WorkspaceSidebar } from "@/components/new-ui/new-navigation";
 import { ItineraryDayJump, OverviewDayStrip, TripOverviewBar } from "@/components/new-ui/trip-overview-bar";
 import { TripAdjacentNav } from "@/components/trip-adjacent-nav";
 import { TripDeletionCard, TripDeletionReview } from "@/components/trip-deletion-controls";
@@ -3245,14 +3245,9 @@ function TripShell({ locale, messages, workspace, initialDay, initialOverview, s
   return (
     <div className="app-shell">
       <DocumentLanguage locale={locale} />
-      <aside className="sidebar">
-        <div className="brand-lockup"><div className="stand-mark"><Image src="/stardust-mark.png" alt="" width={42} height={42} priority /></div><div><p className="brand-name">{messages.appName}</p><p className="brand-subtitle">STARDUST ITINERARY</p></div></div>
-        <label className="trip-picker"><span>{messages.tripLabel}</span><select data-feedback-action="trip_switch" value={overview.trip.id} disabled={busy} onChange={(event) => void switchTrip(event.target.value)}>{overview.availableTrips.map((trip) => <option key={trip.id} value={trip.id}>{trip.name}</option>)}</select><small>{overview.trip.startsOn} – {overview.trip.endsOn}</small></label>
-        <nav className="side-nav" aria-label="Primary navigation">
-          {navItems.map(({ id, label, icon: Icon }) => <button data-feedback-action="navigate" className={section === id || (section === "activity" && id === "settings") ? "nav-item is-active" : "nav-item"} key={id} onClick={() => setSection(id)}><Icon size={19} /><span>{label}</span></button>)}
-        </nav>
-        <div className="party-mini"><span>{messages.members}</span><div className="avatar-stack">{overview.members.slice(0, 6).map((member) => <i key={member.id} title={`${member.displayName} · ${member.role}`}>{member.displayName.slice(0, 2).toUpperCase()}</i>)}</div></div>
-      </aside>
+      <WorkspaceSidebar name={messages.appName} items={navItems} section={section} locale={locale} navigate={setSection}
+        picker={<label className="trip-picker"><span>{messages.tripLabel}</span><select data-feedback-action="trip_switch" value={overview.trip.id} disabled={busy} onChange={(event) => void switchTrip(event.target.value)}>{overview.availableTrips.map((trip) => <option key={trip.id} value={trip.id}>{trip.name}</option>)}</select><small>{overview.trip.startsOn} – {overview.trip.endsOn}</small></label>}
+        footer={<div className="party-mini"><span>{messages.members}</span><div className="avatar-stack">{overview.members.slice(0, 6).map((member) => <i key={member.id} title={`${member.displayName} · ${member.role}`}>{member.displayName.slice(0, 2).toUpperCase()}</i>)}</div></div>} />
 
       <main className="main-content">
         {workspace && <Link href="/workspace" className="planner-return" onClick={e=>{if(!confirmInstructionsLeave())e.preventDefault();}}>

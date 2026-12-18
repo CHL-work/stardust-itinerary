@@ -7,13 +7,16 @@ import { LogOut, MapPinned } from "lucide-react";
 import { DocumentLanguage } from "@/components/document-language";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Workspace } from "@/components/workspace/workspace";
+import { PlannerAssistantProvider } from "@/components/workspace/assistant";
 import { withStableSession } from "@/lib/auth/client-session";
 import { getMessages, type Locale } from "@/lib/i18n";
 import { clearFeedbackContext } from "@/lib/feedback/client-context";
 import { clearOfflineItinerarySnapshot, loadLastOfflineItinerarySnapshot, purgePrivateOfflineDataOnSignOut } from "@/lib/offline/itinerary-snapshot";
 import { workspaceMessages } from "@/lib/workspace/ui-i18n";
 
-export function WorkspaceFrame({locale,pilot,currentTripId}:{locale:Locale;pilot:boolean;currentTripId:string|null}) {
+export function WorkspaceFrame({locale,pilot,currentTripId,displayName}:{
+  locale:Locale;pilot:boolean;currentTripId:string|null;displayName:string;
+}) {
   const copy=workspaceMessages(locale), router=useRouter();
   const [busy,setBusy]=useState(false), [pending,transition]=useTransition();
   const [failed,setFailed]=useState(false);
@@ -42,6 +45,12 @@ export function WorkspaceFrame({locale,pilot,currentTripId}:{locale:Locale;pilot
     } catch { setFailed(true); }
     finally { lock.current=false;setBusy(false); }
   }
+  if (pilot) return <PlannerAssistantProvider>
+    <DocumentLanguage locale={locale}/>
+    <Workspace locale={locale} pilot onTrip={navigate} profile={{
+      displayName, currentTripId, signingOutOrSwitching: busy || pending, failed, signOut: () => void navigate(),
+    }}/>
+  </PlannerAssistantProvider>;
   return <main className="planner-page" aria-busy={busy||pending}>
     <DocumentLanguage locale={locale}/>
     <header className="planner-top">

@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "home": "Zuhause",
+    "address": "Privatadresse",
+    "addHome": "Privatadresse festlegen",
+    "privateHome": "Nur du siehst diese Adresse.",
+    "removeHome": "Adresse entfernen",
+    "switcher": "Bereich",
+    "calendar": "Kalender",
+    "personal": "Privat"
+  },
+  "plannerAi": {
+    "ask": "Frag deine KI",
+    "placeholder": "Trage morgen um 15 Uhr einen Zahnarzttermin ein…",
+    "free": "Kostenlose Anbieter können deine Nachrichten speichern. Dein Kalender wird nicht gesendet.",
+    "own": "Nutzt deinen Schlüssel und zeitnahe Termine. Prüfe die Änderungen vor dem Speichern.",
+    "apply": "Änderungen speichern",
+    "applied": "Im persönlichen Kalender gespeichert",
+    "dismissed": "Verworfen",
+    "stale": "Der Plan hat sich geändert. Prüfe ihn vor der nächsten Anfrage.",
+    "limit": "KI-Limit erreicht. Versuche es später noch einmal."
+  },
   "workspaceGoogle": {
     "import": "Importieren",
     "title": "Google Kalender",

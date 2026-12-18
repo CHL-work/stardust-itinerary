@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "home": "Domicile",
+    "address": "Adresse du domicile",
+    "addHome": "Définir mon domicile",
+    "privateHome": "Cette adresse n’est visible que par vous.",
+    "removeHome": "Supprimer l’adresse",
+    "switcher": "Espace",
+    "calendar": "Calendrier",
+    "personal": "Personnel"
+  },
+  "plannerAi": {
+    "ask": "Demander à l’IA",
+    "placeholder": "Ajoute un rendez-vous chez le dentiste demain à 15 h…",
+    "free": "Les services gratuits peuvent conserver vos messages. Ils ne reçoivent pas votre agenda.",
+    "own": "Utilise votre clé et les événements des jours proches. Vérifiez avant d’enregistrer.",
+    "apply": "Enregistrer",
+    "applied": "Enregistré dans votre agenda",
+    "dismissed": "Ignoré",
+    "stale": "Le programme a changé. Vérifiez-le avant de réessayer.",
+    "limit": "Limite d’IA atteinte. Réessayez plus tard."
+  },
   "workspaceGoogle": {
     "import": "Importer",
     "title": "Agenda Google",

@@ -46,8 +46,16 @@ const SUMS = `count(*)::integer AS requests,
  * Destination lookups have no trip, so they come from `account_ai_lookups`.
  */
 export async function readAiUsageRows(client: Pick<PoolClient, "query">, userId: string, since: Date): Promise<UsageRow[]> {
-  const workspace = (await client.query("SELECT to_regclass('public.workspace_calendar_reviews') IS NOT NULL AS ready")).rows[0]?.ready;
-  const calendarReviews = workspace ? `UNION ALL
+  const feature = (await client.query(
+    "SELECT to_regclass('public.workspace_calendar_reviews') IS NOT NULL AS ready, to_regclass('public.workspace_ai_turns') IS NOT NULL AS planner")).rows[0];
+  const personalChats = feature?.planner ? `UNION ALL
+     SELECT (r.created_at AT TIME ZONE 'UTC')::date::text, 'planning',
+            COALESCE(r.effective_model, r.free_model, r.model), r.provider,
+            CASE WHEN r.credential_source = 'own' THEN 'mine' ELSE 'free' END,
+            ${SUMS}, '0'
+       FROM workspace_ai_turns r WHERE r.user_id = $1 AND r.created_at >= $2
+      GROUP BY 1, 2, 3, 4, 5` : "";
+  const calendarReviews = feature?.ready ? `UNION ALL
      SELECT (r.created_at AT TIME ZONE 'UTC')::date::text, 'calendar_duplicates',
             COALESCE(r.effective_model, r.model), r.provider,
             CASE WHEN r.credential_source = 'own' THEN 'mine' ELSE 'free' END,
@@ -88,7 +96,8 @@ export async function readAiUsageRows(client: Pick<PoolClient, "query">, userId:
        FROM account_ai_lookups l
       WHERE l.user_id = $1 AND l.created_at >= $2
       GROUP BY 1, 2, 3, 4, 5
-      ${calendarReviews}`,
+      ${calendarReviews}
+      ${personalChats}`,
     [userId, since],
   );
   return result.rows;

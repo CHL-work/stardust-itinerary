@@ -25,6 +25,7 @@ export default async function WorkspacePage({searchParams}:{searchParams: Promis
     <Link className="ghost-button" href={session ? "/"+locale : "/trips/new"}>{session ? copy.backToTrip : copy.createTrip}</Link>
   </main>;
   return <LocalePackScope locale={locale} pack={localePack(locale)}>
-    <WorkspaceFrame locale={locale} pilot={access.pilot} currentTripId={session?.tripId ?? null} />
+    <WorkspaceFrame key={access.userId} locale={locale} pilot={access.pilot} currentTripId={session?.tripId ?? null}
+      displayName={session?.displayName ?? account?.displayName ?? copy.home} />
   </LocalePackScope>;
 }

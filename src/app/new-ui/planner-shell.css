@@ -1,0 +1,94 @@
+/* Use the trip shell and cards. Only the undated calendar controls and
+   address editor have no trip equivalent. */
+:root[data-ui="new"] .personal-shell[data-resuming="true"] {
+  visibility: hidden;
+}
+:root[data-ui="new"] .wp-root.planner-body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+:root[data-ui="new"] .wp-root .planner-bar {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+:root[data-ui="new"] .wp-root .planner-bar .wp-date-nav {
+  margin-left: -8px;
+  flex-wrap: wrap;
+  gap: 0;
+}
+:root[data-ui="new"] .wp-root .planner-bar .wp-date-pick {
+  padding: 0 3px;
+  font-size: var(--text-lg);
+}
+:root[data-ui="new"] .planner-body .wp-views button {
+  overflow-wrap: anywhere;
+}
+:root[data-ui="new"] .planner-body .wp-inbox {
+  margin: var(--space-4) 0 0;
+}
+:root[data-ui="new"] .planner-home .stay-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:root[data-ui="new"] .planner-home .stay-links > a {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+:root[data-ui="new"] .planner-home .stay-links > button {
+  flex: none;
+  max-width: 100%;
+  white-space: normal;
+}
+:root[data-ui="new"] .wp-home-editor {
+  display: grid;
+  gap: 16px;
+}
+:root[data-ui="new"] .planner-body .settings-grid > .stay-card {
+  margin: 0;
+}
+:root[data-ui="new"] .planner-body .wp-trips {
+  min-width: 0;
+}
+:root[data-ui="new"] .planner-body .wp-trips h2 {
+  margin-bottom: 12px;
+}
+@media (max-width: 760px) {
+  :root[data-ui="new"] .wp-root .planner-bar .new-trip-bar-main {
+    display: grid;
+    flex: 1 1 230px;
+  }
+  :root[data-ui="new"] .wp-root .planner-bar .wp-views {
+    order: 3;
+    flex: 1 1 100%;
+  }
+  :root[data-ui="new"] .planner-body .planner-bar .wp-views button {
+    padding-inline: 4px;
+  }
+  :root[data-ui="new"] .wp-root .planner-bar {
+    display: flex;
+    gap: 6px;
+  }
+  :root[data-ui="new"] .wp-root .planner-bar .wp-date-pick {
+    font-size: var(--text-md);
+  }
+}
+@media (max-width: 420px) {
+  :root[data-ui="new"] .planner-bar .wp-date-pick svg {
+    display: none;
+  }
+  :root[data-ui="new"] .wp-root .planner-bar .new-trip-bar-main {
+    flex-basis: 228px;
+  }
+  :root[data-ui="new"] .planner-bar .wp-google-button {
+    order: 2;
+    padding-inline: 8px;
+    flex: 1 0 auto;
+  }
+  :root[data-ui="new"] .planner-bar .new-trip-bar-destination {
+    display: none;
+  }
+}

@@ -155,7 +155,8 @@ export async function lookupTripDestination(input: { destination: string; locale
 
 /** Shared, small structured-output transport. Only application code supplies instructions and schema. */
 export async function toolFreeCodex(input: {
-  instructions: string; model: string; effort: "low" | "medium"; prompt: string;
+  instructions: string; model: string; effort: "low" | "medium" | "high"; prompt: string;
+  responseLimit?: 32768;
   outputSchema: Record<string, unknown>; signal?: AbortSignal; timeoutMs: number;
 }) {
   const { model, prompt, instructions } = input;
@@ -208,7 +209,7 @@ export async function toolFreeCodex(input: {
             throw refuse("TOOL_BLOCKED");
           }
           if (event.item.type === "agent_message") {
-            if (Buffer.byteLength(event.item.text, "utf8") > maxResponseBytes) throw refuse("INVALID_OUTPUT");
+            if (Buffer.byteLength(event.item.text, "utf8") > (input.responseLimit ?? maxResponseBytes)) throw refuse("INVALID_OUTPUT");
             if (event.type === "item.completed") raw = event.item.text;
           }
         }

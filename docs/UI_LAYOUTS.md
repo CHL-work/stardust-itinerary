@@ -1,6 +1,6 @@
 # Screen layout
 
-The [planner](WORKSPACE.md) has a date picker, day/week/month/agenda switcher, Google import and one primary Add event action. Personal items default to unbadged private; shared and trip items identify their source. Switching trips retains the document but discards the old trip view.
+The [planner](WORKSPACE.md) shares `WorkspaceSidebar`, `NewBottomNav`, `QuickAiButton`, day strips, timeline styles and AI controls with trips. `PlannerChrome` puts Trips in place of trip-only finance/review controls, Home in the lodging position and a personal composer in the utility column. It keeps a date picker, day/week/month/agenda switcher, Google import and one primary Add event action. Personal items default to unbadged private; shared and trip items identify their source. Switching trips retains the document but discards the old trip view.
 
 The app has one layout for phone and desktop web: light by default, dark when the system asks for it, with large text and clear cards. It began in JOB-048 as the "new" layout beside the original dark **classic** layout and a toggle between them. Classic and the toggle were retired in JOB-081 ([D-093](DECISIONS.md)). `AppShell` owns all state, handlers, API calls and permission checks; the layout is presentation only.
 

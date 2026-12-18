@@ -18,6 +18,9 @@ import "./new-ui/ai-settings.css";
 import "./new-ui/workspace.css";
 import "./new-ui/planner-frame.css";
 import "./new-ui/workspace-google.css";
+import "./new-ui/planner-timeline.css";
+import "./new-ui/planner-ai.css";
+import "./new-ui/planner-shell.css";
 
 export const metadata: Metadata = {
   title: {

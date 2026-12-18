@@ -84,6 +84,8 @@ describe("database migration contracts", () => {
       "0077_workspace_access.sql",
       "0078_personal_events.sql",
       "0079_workspace_calendar.sql",
+      "0080_planner_ai.sql",
+      "0081_planner_home.sql",
     ]);
 
     const sql = await Promise.all(

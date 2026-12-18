@@ -4,6 +4,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+- **Personal planner (JOB-107):** trip-style Today, Itinerary, navigation and AI on desktop and phone. Save a private Home address, continue separate conversations and review personal event suggestions. No changes to pilot access or existing trips.
+
 - **Personal planner (JOB-106, opt-in pilot):** view any day, week or month, combine member-only trips with private events, invite by verified email, and review likely duplicate Google Calendar imports. No automatic merges. New no-trip grants last 24 hours; switching trips keeps the page open.
 
 - **Connected AI apps (JOB-105):** authorize a personal MCP client to read one trip and propose event and expense changes. Includes read-only access, disconnection and review-only writes. No Stardust model call or automatic billing fallback.

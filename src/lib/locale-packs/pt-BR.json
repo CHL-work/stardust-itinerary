@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "home": "Casa",
+    "address": "Endereço residencial",
+    "addHome": "Definir endereço de casa",
+    "privateHome": "Só você pode ver este endereço.",
+    "removeHome": "Remover endereço",
+    "switcher": "Espaço",
+    "calendar": "Calendário",
+    "personal": "Pessoal"
+  },
+  "plannerAi": {
+    "ask": "Pergunte à IA",
+    "placeholder": "Adicione uma consulta no dentista amanhã às 15h…",
+    "free": "Os provedores gratuitos podem guardar suas mensagens. Seu calendário não é enviado.",
+    "own": "Usa sua chave e os planos de datas próximas. Confira as mudanças antes de salvar.",
+    "apply": "Salvar alterações",
+    "applied": "Salvo na sua agenda",
+    "dismissed": "Descartado",
+    "stale": "Este plano mudou. Confira antes de perguntar novamente.",
+    "limit": "Limite de IA atingido. Tente mais tarde."
+  },
   "workspaceGoogle": {
     "import": "Importar",
     "title": "Google Agenda",

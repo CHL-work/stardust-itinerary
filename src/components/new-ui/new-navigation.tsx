@@ -1,11 +1,37 @@
 "use client";
 
 import { Sparkles, type LucideIcon } from "lucide-react";
+import Image from "next/image";
+import type { ReactNode } from "react";
 
 import { uiRefreshMessages, type UiRefreshCopy } from "@/lib/app/ui-refresh-i18n";
 import { formatMessage, type Locale } from "@/lib/i18n";
 
 type NavItem<T extends string> = { id: T; label: string; icon: LucideIcon };
+
+/** Same identity, selector and navigation geometry in both workspaces. */
+export function WorkspaceSidebar<T extends string>({ name, items, section, navigate, locale, picker, footer }: {
+  name: string; items: Array<NavItem<T>>; section: string; navigate: (id: T) => void;
+  locale: Locale; picker: ReactNode; footer?: ReactNode;
+}) {
+  return <aside className="sidebar">
+    <div className="brand-lockup">
+      <div className="stand-mark"><Image src="/stardust-mark.png" alt="" width={42} height={42} priority /></div>
+      <div><p className="brand-name">{name}</p><p className="brand-subtitle">STARDUST ITINERARY</p></div>
+    </div>
+    {picker}
+    <nav className="side-nav" aria-label={uiRefreshMessages(locale).navLabel}>
+      {items.map(({id,label,icon:Icon}) => {
+        const active = section === id || (section === "activity" && id === "settings");
+        return <button type="button" data-feedback-action="navigate" key={id} aria-current={active ? "page" : undefined}
+          className={active ? "nav-item is-active" : "nav-item"} onClick={() => navigate(id)}>
+          <Icon size={19} /><span>{label}</span>
+        </button>;
+      })}
+    </nav>
+    {footer}
+  </aside>;
+}
 
 function shortLabel(id: string, fallback: string, copy: UiRefreshCopy): string {
   switch (id) {

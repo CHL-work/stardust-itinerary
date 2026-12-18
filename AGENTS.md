@@ -19,7 +19,7 @@ These rules apply to every human and AI contributor.
 
 ## Product and security invariants
 
-- [Personal planner](docs/WORKSPACE.md): server-enrolled Google identities only. Individual invitees receive event-scoped access, never enrollment. No personal data in trip projections, MCP or offline caches. See [deployment](docs/DEPLOYMENT.md#personal-planner-pilot) before changing rollout.
+- [Personal planner](docs/WORKSPACE.md): server-enrolled Google identities only. Individual invitees receive event-scoped access, never enrollment. No personal data in trip projections, MCP or offline caches. Keep Home out of model context. Personal AI uses only the requester's own key or isolated free chat and requires explicit confirmation. See [deployment](docs/DEPLOYMENT.md#personal-planner-pilot) before changing rollout.
 
 - At most 20 members per trip, including one or more owners. Public signup stays behind `PUBLIC_SIGNUP_ENABLED`, and guest accounts behind `GUEST_MODE_ENABLED`. No booking marketplace or payment processing.
 - Guest accounts never mix with real trips, and only `app_purge_expired_guest` deletes them. Only the purge job, as database administrator, runs it; never grant it to the runtime role, make it `SECURITY DEFINER`, or weaken its isolation, identity or final reference checks.

@@ -1,5 +1,7 @@
 # Private AI picture imports
 
+[Personal AI](WORKSPACE.md#personal-ai) also accepts up to three pictures on an own key for event drafts only. It keeps no image files and never provides photos to free models. The trip flow follows.
+
 Free AI is text-only (JOB-086). Selecting it disables adding pictures but keeps retained drafts removable. Explicit free submissions are rejected before image decoding; default-free submissions are also rejected at admission before storage or a provider call. It never silently uses a paid model to process them. The paid-provider contract below is unchanged.
 
 Preference conversations and their picture/text composers have been removed. Legacy preference-only conversations remain read-only history and cannot be resumed or accept attachments. Ordinary trip-planning picture selection, extraction, history and unsent-picture switch confirmation remain. Personal AI instructions are explicitly edited in Settings, never collected from pictures or chats. The admitted request's instruction snapshot enters only the planning phases; image extraction receives no saved instruction text and cannot alter it. See [personal instructions](AI_CUSTOM_INSTRUCTIONS.md).

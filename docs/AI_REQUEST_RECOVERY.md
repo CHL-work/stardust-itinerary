@@ -1,5 +1,7 @@
 # AI request continuity on phones
 
+[Personal AI](WORKSPACE.md#personal-ai) resumes through `/api/workspace/ai`; reopening retrieves the request state. This document describes trip request recovery.
+
 Preference-mode execution is retired. Its historical chats are read-only and cannot become active through recovery or stale submissions. Historical response decoders accept then strip retired preference receipts/counts, preserving ordinary saved replies. New Settings instruction text is captured once per request; reconnect/replay returns the original saved answer without reloading instructions or invoking the provider. A later new request uses current saved instructions. See [personal AI instructions](AI_CUSTOM_INSTRUCTIONS.md).
 
 The explicit Calendar venue lookup shares the bound-user admission lock with planning (`planning` and `calendar_location` cannot overlap for one user). It stores a separate non-conversation request and exposes self-only lookup GET recovery, not a planning-history turn. Exact retries do not restart the provider or charge again; completed evidence can issue a fresh actor-bound review receipt. See [Calendar import contract](CALENDAR_IMPORT.md). Planning conversation recovery and separate-user concurrency remain unchanged.

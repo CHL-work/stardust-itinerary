@@ -1,0 +1,68 @@
+:root[data-ui="new"] .planner-ai-turn {
+  min-width: 0;
+}
+:root[data-ui="new"] .planner-ai .ai-card-heading {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+:root[data-ui="new"] .planner-ai .model-select {
+  min-width: 0;
+  max-width: 100%;
+}
+:root[data-ui="new"] .planner-ai .ai-effort-field {
+  padding: 0;
+  border: 0;
+}
+:root[data-ui="new"] .planner-ai-review {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--ink);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+:root[data-ui="new"] .planner-ai-draft {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+}
+:root[data-ui="new"] .planner-ai-draft .event-type-icon {
+  color: var(--violet-strong);
+  margin-top: 3px;
+}
+:root[data-ui="new"] .planner-ai-draft > div {
+  display: grid;
+  gap: 3px;
+}
+:root[data-ui="new"] .planner-ai-draft small {
+  white-space: pre-wrap;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+:root[data-ui="new"] :is(.planner-ai-actions, .planner-ai-receipt, .planner-ai-error) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+:root[data-ui="new"] .planner-ai-actions > button {
+  flex: 1 1 7rem;
+  min-height: 44px;
+  white-space: normal;
+  justify-content: center;
+  line-height: 1.25;
+}
+:root[data-ui="new"] .planner-ai-receipt {
+  margin-top: 10px;
+  color: var(--violet-strong);
+  font-size: var(--text-sm);
+}
+:root[data-ui="new"] .planner-ai-error {
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}

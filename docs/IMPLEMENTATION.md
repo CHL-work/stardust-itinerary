@@ -1,6 +1,6 @@
 # Implementation Reference
 
-[Personal planner](WORKSPACE.md#code-map) covers `/workspace`, `/event-invite`, `/api/workspace`, Google imports and event-only sharing. Migrations 0077–0079 add no default enrollment.
+[Personal planner](WORKSPACE.md#code-map) covers `/workspace`, `/event-invite`, `/api/workspace`, Google imports and event-only sharing. `/api/workspace/ai` serves pilot conversations and reviews. Migrations 0077–0081 add no default enrollment.
 
 Source map and safe verification guide. Runtime topology is in [architecture](ARCHITECTURE.md); hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md).
 

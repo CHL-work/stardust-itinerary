@@ -2,6 +2,10 @@
 
 Current decisions are summarized here; accepted direction does not imply implementation or current permission to act. [IMPLEMENTATION](IMPLEMENTATION.md) describes shipped scope; hosting is in [self-hosting](SELF_HOSTING.md) and [deployment](DEPLOYMENT.md). Superseded detail remains in Git history; do not follow historical rollout commands.
 
+## D-118: Trip presentation, personal authority
+
+Share the trip navigation and layout with the [account planner](WORKSPACE.md), not its membership, hotel or financial records. Home stays outside agenda and AI context. Personal AI uses an eligible own key or free model; writes need explicit confirmation and can only create private events or update the user's own unshared events. No trip or invitation edits, operator funding, implicit merge or background checks.
+
 ## D-117: Account planner, not a synthetic trip (December 14, 2026)
 
 Keep personal events separate from trip-owned events and financial history. [The planner](WORKSPACE.md) projects visible trips at read time. A single-event invite is neither a trip membership nor an enrollment. Pilot enrollment requires an exact verified identity. Calendar suggestions are advisory, never write authority. Existing users and records are not migrated into the pilot.

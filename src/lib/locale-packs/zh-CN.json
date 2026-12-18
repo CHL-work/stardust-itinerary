@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "home": "家",
+    "address": "家庭地址",
+    "addHome": "设置家庭地址",
+    "privateHome": "只有你能看到此地址。",
+    "removeHome": "移除地址",
+    "switcher": "工作区",
+    "calendar": "日历",
+    "personal": "个人"
+  },
+  "plannerAi": {
+    "ask": "问 AI",
+    "placeholder": "明天下午三点加个牙医预约…",
+    "free": "免费服务商可能保留你的消息，但不会收到你的日历。",
+    "own": "使用你的密钥和前后几天的安排。保存前请确认更改。",
+    "apply": "保存更改",
+    "applied": "已保存到个人日程",
+    "dismissed": "已忽略",
+    "stale": "安排已变更，请先确认再提问。",
+    "limit": "已达 AI 使用上限，请稍后再试。"
+  },
   "workspaceGoogle": {
     "import": "导入",
     "title": "Google 日历",

@@ -180,6 +180,8 @@ async function overlays(db: PoolClient, actor: WorkspaceActor, q: Query, clock: 
         tripId: trip.id, tripDate: row.date, tripName: trip.name, itemType,
         status: row.operation ? "pending" : item.status ?? "planned", ...dates, startsAt, endsAt,
         timeZone: zones.departureTimeZone, endTimeZone: zones.arrivalTimeZone,
+        ...evidence.data, isFlight: zones.isFlight,
+        departureLocationName: item.departureLocationName, destinationLocationName: item.destinationLocationName,
         locationName: route || item.locationName || "", notes: item.notes ?? "",
         shared: item.visibility !== "private", private: item.visibility === "private",
       });

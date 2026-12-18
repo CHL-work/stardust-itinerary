@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "home": "Rumah",
+    "address": "Alamat rumah",
+    "addHome": "Atur alamat rumah",
+    "privateHome": "Hanya Anda yang bisa melihat alamat ini.",
+    "removeHome": "Hapus alamat",
+    "switcher": "Ruang kerja",
+    "calendar": "Kalender",
+    "personal": "Pribadi"
+  },
+  "plannerAi": {
+    "ask": "Tanya AI",
+    "placeholder": "Tambahkan janji dokter gigi besok pukul 15.00…",
+    "free": "Penyedia gratis mungkin menyimpan pesan Anda. Kalender Anda tidak dikirim.",
+    "own": "Menggunakan kunci dan agenda sekitar tanggal ini. Tinjau perubahan sebelum menyimpan.",
+    "apply": "Simpan perubahan",
+    "applied": "Disimpan ke agenda pribadi",
+    "dismissed": "Diabaikan",
+    "stale": "Rencana berubah. Periksa sebelum bertanya lagi.",
+    "limit": "Batas AI tercapai. Coba lagi nanti."
+  },
   "workspaceGoogle": {
     "import": "Impor",
     "title": "Kalender Google",

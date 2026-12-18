@@ -1,6 +1,6 @@
 # Privacy notice
 
-This notice covers the public instance at <https://stardust-itinerary.chl-work.com>, which the project's maintainer runs as a personal project (the operator). It describes what the software stores and shares. Last updated 14 December 2026.
+This notice covers the public instance at <https://stardust-itinerary.chl-work.com>, which the project's maintainer runs as a personal project (the operator). It describes what the software stores and shares. Last updated 17 December 2026.
 
 If you run your own instance, adapt this notice to your hosting and contact details, and link it with `PRIVACY_NOTICE_URL` (see [deployment](DEPLOYMENT.md)).
 
@@ -11,6 +11,10 @@ If you run your own instance, adapt this notice to your hosting and contact deta
 - **Cloudflare** carries every connection to the instance. For guests, it also runs the Turnstile check.
 
 ## Personal planner pilot
+
+If you set Home, Stardust stores your address as a private account setting. Opening its map link shares that address with Google Maps. You can change or clear it. Neither the saved setting nor the address is added automatically to your plans, model requests, shared records or feedback.
+
+Personal AI stores prompts, answers, drafts and usage apart from trip logs. Trip members, owners and event invitees cannot see these conversations. A model on your own key may receive nearby visible plans, including private titles, times and places, your instructions and any images you attach. Photos are processed without saving the original files. Free models may retain your text and recent free conversation; they do not receive the account calendar. See [personal AI](WORKSPACE.md#personal-ai).
 
 Stardust stores personal events, revisions, sharing addresses, invitation responses and access changes. Invited people can preview their invitation and see the shared event after acceptance. Removing access does not erase history or previously sent email. Email links are sent using your own mail app. A personal Google Calendar connection stores encrypted credentials until disconnected, and saved imports keep source identifiers to prevent duplicates.
 

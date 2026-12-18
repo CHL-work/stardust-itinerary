@@ -46,7 +46,8 @@ function count(value: unknown): number | null {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export async function toolFreeClaude(model: SelectableOwnerModel, prompt: string, schema: Record<string, unknown>, signal?: AbortSignal) {
+export async function toolFreeClaude(model: SelectableOwnerModel, prompt: string, schema: Record<string, unknown>, signal?: AbortSignal,
+  effort: "low" | "medium" | "high" = "low") {
   const workDirectory = await mkdtemp(join(tmpdir(), "stardust-destination-"));
   const controller = new AbortController();
   const onAbort = () => controller.abort();
@@ -62,7 +63,7 @@ export async function toolFreeClaude(model: SelectableOwnerModel, prompt: string
     const conversation = claudeQuery({
       prompt,
       options: {
-        env: providerEnvironment(), model, effort: "low", abortController: controller, cwd: workDirectory,
+        env: providerEnvironment(), model, effort, abortController: controller, cwd: workDirectory,
         tools: [], allowedTools: [],
         disallowedTools: ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch", "Agent", "Skill"],
         hooks: { PreToolUse: [{ hooks: [gate], timeout: 5 }] },

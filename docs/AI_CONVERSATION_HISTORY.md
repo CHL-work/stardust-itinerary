@@ -1,5 +1,7 @@
 # Private AI conversation history
 
+[Personal conversations](WORKSPACE.md#personal-ai) belong to one enrolled account, outside the trip history below. Only the same funding type contributes recent turns.
+
 Active preference mode and its manager have been removed. The immutable historical `purpose=preferences` marker remains only to make those archived chats permanently read-only: no create, resume or submission can activate that capability. Ordinary trip chats still use bounded history/checkpoints. Settings [personal AI instructions](AI_CUSTOM_INSTRUCTIONS.md) are loaded fresh for the next request, including continued trip chats; saved history is not rewritten. Old saved response envelopes remain decodable, but removed preference receipts/counts are not displayed. Identity isolation, revocation, pagination, quota and one-user concurrency are unchanged.
 
 Failed messages may include a safe provider category and estimated reset time, rendered using the same localized formatter as live/recovered replies. Existing trip/member/user/identity fences apply before reading exact-request failure metadata; no raw event or SDK diagnostic is exposed. Old generic failures remain generic. See [provider feedback](AI_PROVIDER_FAILURES.md).

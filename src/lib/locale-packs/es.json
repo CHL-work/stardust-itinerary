@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "home": "Casa",
+    "address": "Dirección de casa",
+    "addHome": "Indicar dirección de casa",
+    "privateHome": "Solo tú puedes ver esta dirección.",
+    "removeHome": "Quitar dirección",
+    "switcher": "Espacio",
+    "calendar": "Calendario",
+    "personal": "Personal"
+  },
+  "plannerAi": {
+    "ask": "Pregunta a tu IA",
+    "placeholder": "Añade una cita con el dentista mañana a las 15:00…",
+    "free": "Los proveedores gratuitos pueden guardar tus mensajes. No reciben tu calendario.",
+    "own": "Usa tu clave y los planes de fechas cercanas. Revisa los cambios antes de guardar.",
+    "apply": "Guardar cambios",
+    "applied": "Guardado en tu agenda",
+    "dismissed": "Descartado",
+    "stale": "Este plan ha cambiado. Revísalo antes de volver a preguntar.",
+    "limit": "Límite de IA alcanzado. Prueba más tarde."
+  },
   "workspaceGoogle": {
     "import": "Importar",
     "title": "Calendario de Google",
